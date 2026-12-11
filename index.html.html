@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 英文家教課表 | Tina's Tutoring Schedule</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FDF9FA;
+      --bg-blush: #F8EEF1;
+      --rose-primary: #C87A8D;
+      --rose-deep: #9E5266;
+      --rose-soft: #EED8DF;
+      --border-soft: #EAD6DC;
+      --text-main: #111827;
+      --text-muted: #7C686E;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(238, 216, 223, 0.45) 0px, transparent 50%),
+        radial-gradient(at 90% 100%, rgba(244, 224, 230, 0.5) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .font-serif-accent {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 10px 30px -10px rgba(158, 82, 102, 0.1);
+    }
+
+    .pill-jill {
+      background-color: #FCE7EE;
+      color: #9F3A5B;
+      border: 1px solid #F3C4D3;
+    }
+    .pill-bert {
+      background-color: #EFEAF6;
+      color: #5C467D;
+      border: 1px solid #D8CEE8;
+    }
+    .pill-jack {
+      background-color: #FDF0E6;
+      color: #A65A2A;
+      border: 1px solid #F2D2B8;
+    }
+    .pill-luka {
+      background-color: #E9F3EE;
+      color: #2F6A50;
+      border: 1px solid #C5E0D2;
+    }
+
+    .exam-jill {
+      background: linear-gradient(90deg, rgba(244, 180, 200, 0.35) 0%, rgba(252, 231, 238, 0.65) 100%);
+      border-left: 3px solid #D6688B;
+      color: #8A2C4A;
+    }
+    .exam-bert {
+      background: linear-gradient(90deg, rgba(190, 173, 224, 0.35) 0%, rgba(239, 234, 246, 0.65) 100%);
+      border-left: 3px solid #7E65A8;
+      color: #4D386E;
+    }
+    .exam-jack {
+      background: linear-gradient(90deg, rgba(244, 198, 158, 0.42) 0%, rgba(253, 240, 230, 0.72) 100%);
+      border-left: 3px solid #D47E42;
+      color: #8E4718;
+    }
+    .exam-luka {
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.38) 0%, rgba(224, 242, 254, 0.78) 100%);
+      border-left: 3px solid #0EA5E9;
+      color: #0369A1;
+    }
+
+    .calendar-cell {
+      min-height: 98px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .calendar-cell {
+        min-height: 78px;
+      }
+    }
+
+    .edit-hover:hover {
+      background-color: #FDF2F5;
+      border-color: #D89AAA;
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DFC2CB;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-900">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-[#3B2E32] text-white text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9">
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F8EEF1] border border-[#EAD6DC] text-[#B86479] mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </div>
+        <p class="text-base tracking-[0.22em] uppercase text-[#B86479] font-bold">TINA ENGLISH</p>
+        <h1 class="text-3xl font-bold text-[#111827] mt-1.5">英文課表</h1>
+        <p class="text-sm text-[#374151] mt-2">請輸入專屬帳號與密碼檢視上課與段考日期</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="username" class="block text-sm font-semibold text-[#111827] mb-1.5">帳號</label>
+          <input id="username" type="text" autocomplete="username" required placeholder="請輸入帳號"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-[#E5CFD6] text-base text-[#111827] placeholder-[#B8A5AC] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40 focus:border-[#C87A8D]" />
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-semibold text-[#111827] mb-1.5">密碼</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="請輸入密碼"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-[#E5CFD6] text-base text-[#111827] placeholder-[#B8A5AC] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40 focus:border-[#C87A8D]" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-[#C87A8D] hover:bg-[#B46579] active:scale-[0.99] text-white font-semibold text-base shadow-sm transition-all">
+          登入課表
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SCREEN ==================== -->
+  <div id="app-view" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <header class="glass-card rounded-2xl p-4 sm:p-5 mb-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-[#F8EEF1] border border-[#EAD6DC] flex items-center justify-center text-[#B86479] shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="app-title" class="text-lg sm:text-xl font-bold text-[#111827]">2027 英文家教課表</h1>
+          <span id="role-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266] border border-[#EAD6DC]"></span>
+        </div>
+      </div>
+
+      <button id="logout-btn" type="button"
+        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F8EEF1] hover:bg-[#F1DDE3] text-[#9E5266] border border-[#EAD6DC] transition-colors shrink-0">
+        登出
+      </button>
+    </header>
+
+    <!-- Quick Click-to-Edit Toolbar -->
+    <div id="edit-banner" class="hidden mb-4 glass-card rounded-2xl border-[#E7BDC9] bg-[#FDF5F7] p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="text-xs text-[#8C4558] flex items-center gap-2 flex-wrap">
+          <span><strong>快速編輯模式：</strong>先選學生與標註類型，再<strong>直接點擊日曆日期</strong>即可標註／取消。</span>
+          <span id="active-edit-status" class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-[11px] font-semibold"></span>
+        </div>
+        <span id="edit-sync-hint" class="text-[11px] text-[#9E5266]/80"></span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-[#F0DCE2]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-[#111827]">1. 選學生：</span>
+          <div id="edit-student-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <div class="hidden sm:block w-px h-5 bg-[#E7BDC9]"></div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-[#111827]">2. 標註類型：</span>
+          <div id="edit-type-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="glass-card rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center justify-between sm:justify-start gap-2.5">
+          <button id="prev-month-btn" type="button" aria-label="上個月"
+            class="w-9 h-9 rounded-xl border border-[#EAD6DC] bg-white hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151] transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span class="font-serif-accent text-xl sm:text-2xl font-bold text-[#9E5266]">2027</span>
+            <select id="month-select" aria-label="選擇月份"
+              class="px-3 py-1.5 rounded-xl border border-[#EAD6DC] bg-white text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40">
+            </select>
+          </div>
+
+          <button id="next-month-btn" type="button" aria-label="下個月"
+            class="w-9 h-9 rounded-xl border border-[#EAD6DC] bg-white hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151] transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
+          <div id="edit-controls" class="flex items-center gap-2 flex-wrap">
+            <button id="open-exam-modal-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>輸入段考時間</span>
+            </button>
+            <button id="export-image-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+              <span>輸出課表圖</span>
+            </button>
+            <button id="toggle-edit-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              <span id="edit-btn-label">開啟編輯模式</span>
+            </button>
+            <button id="sync-cloud-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#459470] hover:bg-[#387C5D] text-white transition-colors hidden">
+              儲存並同步雲端
+            </button>
+            <button id="export-json-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors hidden">
+              複製更新資料
+            </button>
+            <button id="reset-local-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#9E5266] hover:bg-rose-50 transition-colors hidden">
+              還原預設
+            </button>
+          </div>
+          <div class="hidden sm:block w-px h-5 bg-[#EAD6DC]"></div>
+          <div id="student-filter-bar" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </div>
+
+      <div id="month-pills" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 mt-4 pt-3.5 border-t border-[#F1E2E6]"></div>
+    </section>
+
+    <section class="glass-card rounded-2xl overflow-hidden mb-5">
+      <div class="grid grid-cols-7 bg-[#F8EEF1] border-b border-[#EAD6DC] text-center">
+        <div class="py-2.5 text-xs font-bold text-[#B86479]">日</div>
+        <div class="py-2.5 text-xs font-bold text-[#111827]">一</div>
+        <div class="py-2.5 text-xs font-bold text-[#111827]">二</div>
+        <div class="py-2.5 text-xs font-bold text-[#111827]">三</div>
+        <div class="py-2.5 text-xs font-bold text-[#111827]">四</div>
+        <div class="py-2.5 text-xs font-bold text-[#111827]">五</div>
+        <div class="py-2.5 text-xs font-bold text-[#B86479]">六</div>
+      </div>
+
+      <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-[#F0E1E5]"></div>
+    </section>
+
+    <section id="summary-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></section>
+
+    <section id="group-billing-strip" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"></section>
+
+    <section id="adjustment-summary-strip" class="mb-5 hidden"></section>
+
+    <footer class="mt-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 text-xs text-[#111827] px-1">
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-full bg-[#FCE7EE] border border-[#F3C4D3]"></span> 上課日
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm bg-[#E0F2FE] border-l-2 border-[#0EA5E9]"></span> 段考期間
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-sm bg-[#FFE4E6] border border-[#FDA4AF]"></span> 國定假日
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="line-through decoration-rose-600 decoration-2 text-[#111827]/60 font-semibold">假</span> 請假／調走
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="px-1 rounded-full border border-dashed border-[#C87A8D] text-[10px] font-semibold">↻</span> 調課新日
+        </span>
+      </div>
+      <div class="text-right space-y-1 pt-1 shrink-0">
+        <p class="text-sm font-bold tracking-[0.18em] uppercase text-[#111827]">TINA ENGLISH</p>
+        <p class="font-serif-accent italic text-[13px] font-semibold text-[#111827]/85">Stay hungry, stay foolish.</p>
+      </div>
+    </footer>
+  </div>
+
+
+  <!-- ==================== EXAM RANGE INPUT MODAL ==================== -->
+  <div id="exam-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F0E1E5]">
+        <div>
+          <h2 class="text-base font-bold text-[#111827]">輸入段考時間</h2>
+          <p class="text-xs text-[#374151]">選擇學生與段考起訖日期，將自動標註連續底帶</p>
+        </div>
+        <button id="close-exam-modal-btn" type="button" class="w-8 h-8 rounded-lg hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4">
+        <div>
+          <label for="exam-student-select" class="block text-xs font-semibold text-[#111827] mb-1.5">選擇學生</label>
+          <select id="exam-student-select" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="exam-start-date" class="block text-xs font-semibold text-[#111827] mb-1.5">開始日期</label>
+            <input id="exam-start-date" type="date" min="2027-01-01" max="2027-12-31"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40" />
+          </div>
+          <div>
+            <label for="exam-end-date" class="block text-xs font-semibold text-[#111827] mb-1.5">結束日期</label>
+            <input id="exam-end-date" type="date" min="2027-01-01" max="2027-12-31"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#D48C9E]/40" />
+          </div>
+        </div>
+        <p id="exam-modal-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#F0E1E5]">
+        <button id="clear-exam-range-btn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200">
+          清除此區間段考
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancel-exam-modal-btn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1]">
+            取消
+          </button>
+          <button id="save-exam-range-btn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#459470] hover:bg-[#387C5D] text-white">
+            確定標註
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== SCHEDULE IMAGE PREVIEW MODAL ==================== -->
+  <div id="image-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-3 sm:p-4">
+    <div class="glass-card w-full max-w-4xl max-h-[92vh] rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F0E1E5]">
+        <div>
+          <h2 class="text-base font-bold text-[#111827]">課表圖片預覽</h2>
+          <p class="text-xs font-medium text-[#9E5266] mt-0.5">📱 手機請直接「長按圖片 → 加入照片／儲存圖片」，或點下方「存到相簿」</p>
+        </div>
+        <button id="close-img-modal-btn" type="button" class="w-8 h-8 rounded-lg hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="py-3 overflow-auto flex-1 flex items-center justify-center bg-[#FDF9FA] rounded-xl my-3 border border-[#F0E1E5]">
+        <img id="exported-schedule-img" alt="2027 課表圖片" class="max-w-full h-auto rounded-lg shadow-sm select-auto" />
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#F0E1E5] flex-wrap">
+        <a id="download-img-link" download="schedule.png" href="#"
+          class="text-xs font-medium text-[#374151] hover:text-[#111827] underline underline-offset-2">
+          電腦版另存檔案
+        </a>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="close-img-modal-btn-2" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1]">
+            關閉
+          </button>
+          <button id="share-save-img-btn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#C87A8D] hover:bg-[#B46579] text-white inline-flex items-center gap-1.5">
+            存到手機相簿／分享
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTS = {
+      'Tina': { password: '516888', role: 'teacher', title: '2027 英文家教課表', label: '老師管理端', students: ['Jill', 'Bert', 'Jack', 'Luka'] },
+      'JB':   { password: '0809',   role: 'parent',  title: '2027 Jill & Bert 英文課表', label: '', students: ['Jill', 'Bert'] },
+      'Jack': { password: '1688',   role: 'parent',  title: '2027 Luka & Jack 英文課表', label: '', students: ['Jack', 'Luka'] }
+    };
+
+    const HOLIDAYS_2027 = {
+      '2027-01-01': '元旦',
+      '2027-02-04': '小年夜',
+      '2027-02-05': '除夕',
+      '2027-02-06': '春節',
+      '2027-02-07': '初二',
+      '2027-02-08': '初三',
+      '2027-02-09': '春節補假',
+      '2027-02-10': '春節補假',
+      '2027-02-28': '和平紀念日',
+      '2027-03-01': '228補假',
+      '2027-04-04': '兒童節',
+      '2027-04-05': '清明節',
+      '2027-04-06': '兒童補假',
+      '2027-04-30': '勞動補假',
+      '2027-05-01': '勞動節',
+      '2027-06-09': '端午節',
+      '2027-09-15': '中秋節',
+      '2027-09-28': '教師節',
+      '2027-10-10': '國慶日',
+      '2027-10-11': '國慶補假',
+      '2027-10-25': '光復節',
+      '2027-12-24': '行憲補假',
+      '2027-12-25': '行憲紀念日',
+      '2027-12-31': '元旦補假'
+    };
+
+    const STUDENT_META = {
+      'Jill': { pillClass: 'pill-jill', examClass: 'exam-jill', dot: '#D6688B', group: 'JB', rate: 800 },
+      'Bert': { pillClass: 'pill-bert', examClass: 'exam-bert', dot: '#7E65A8', group: 'JB', rate: 550 },
+      'Jack': { pillClass: 'pill-jack', examClass: 'exam-jack', dot: '#D47E42', group: 'JL', rate: 1200 },
+      'Luka': { pillClass: 'pill-luka', examClass: 'exam-luka', dot: '#459470', group: 'JL', rate: 700 }
+    };
+
+    const EDIT_TYPES = [
+      { id: 'class',      label: '上課',       teacherOnly: false, activeClass: 'bg-[#C87A8D] text-white border-[#C87A8D]' },
+      { id: 'extra',      label: '加課',       teacherOnly: false, activeClass: 'bg-[#D47E42] text-white border-[#D47E42]' },
+      { id: 'exam',       label: '段考',       teacherOnly: false, activeClass: 'bg-[#0EA5E9] text-white border-[#0EA5E9]' },
+      { id: 'leave',      label: '請假／調走', teacherOnly: true,  activeClass: 'bg-rose-600 text-white border-rose-600' },
+      { id: 'reschedule', label: '調課新日',   teacherOnly: true,  activeClass: 'bg-[#7E65A8] text-white border-[#7E65A8]' }
+    ];
+
+    const DEFAULT_SCHEDULE_DATA = {
+      '2027-01-05': { classes: ['Jack'], exams: [] },
+      '2027-01-07': { classes: ['Luka'], exams: [] },
+      '2027-01-10': { classes: ['Jack'], exams: [], extraClasses: ['Jack'] },
+      '2027-01-11': { classes: ['Luka'], exams: [] },
+      '2027-01-12': { classes: ['Jack'], exams: ['Luka'] },
+      '2027-01-13': { classes: [], exams: ['Luka'] },
+      '2027-01-14': { classes: [], exams: ['Jack'] },
+      '2027-01-15': { classes: [], exams: ['Jack'] },
+      '2027-01-19': { classes: ['Jack'], exams: [] },
+      '2027-01-21': { classes: ['Luka'], exams: [] },
+      '2027-01-26': { classes: ['Jack'], exams: [] },
+      '2027-01-28': { classes: ['Luka'], exams: [] },
+
+      '2027-02-02': { classes: ['Jack'], exams: [] },
+      '2027-02-09': { classes: ['Jack'], exams: [] },
+      '2027-02-16': { classes: ['Jack'], exams: [] },
+      '2027-02-18': { classes: ['Luka'], exams: [] },
+      '2027-02-23': { classes: ['Jack'], exams: [] },
+      '2027-02-25': { classes: ['Luka'], exams: [] }
+    };
+
+    // 若要啟用 Google 試算表雙向同步與 Gmail 通知，請將部署後的 Apps Script Web App 網址貼到下方單引號內
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNIJMbxQciyhM-vm44Xc1GOOU1o3j5Ft_qjP6fGrZbN3-fxs7Tgm8_Urq-0upNkmVN-w/exec';
+
+    const STORAGE_AUTH_KEY = 'tina_tutor_auth_2027';
+    const STORAGE_DATA_KEY = 'tina_tutor_data_2027';
+
+    let currentUser = null;
+    let currentMonth = 0;
+    let selectedStudentFilter = 'ALL';
+    let isEditMode = false;
+    let activeEditStudent = null;
+    let activeEditType = 'class';
+    let scheduleData = loadScheduleData();
+
+    function loadScheduleData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_DATA_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
+    }
+
+    function saveScheduleData() {
+      try {
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(scheduleData));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2400);
+    }
+
+    function tryAutoLogin() {
+      try {
+        const savedUser = localStorage.getItem(STORAGE_AUTH_KEY);
+        if (savedUser && ACCOUNTS[savedUser]) {
+          loginAs(savedUser);
+          return;
+        }
+      } catch (e) {}
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+    }
+
+    function loginAs(username) {
+      currentUser = { username, ...ACCOUNTS[username] };
+      selectedStudentFilter = 'ALL';
+      isEditMode = false;
+      activeEditStudent = currentUser.students[0];
+      activeEditType = 'class';
+
+      try {
+        localStorage.setItem(STORAGE_AUTH_KEY, username);
+      } catch (e) {}
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      document.getElementById('app-title').textContent = currentUser.title;
+      const roleBadge = document.getElementById('role-badge');
+      if (currentUser.role === 'teacher' && currentUser.label) {
+        roleBadge.textContent = currentUser.label;
+        roleBadge.classList.remove('hidden');
+      } else {
+        roleBadge.classList.add('hidden');
+      }
+      document.getElementById('edit-sync-hint').textContent = currentUser.role === 'teacher'
+        ? '修改暫存於本機；同步給家長請點「複製更新資料」貼給我更新網頁'
+        : '修改暫存於您的裝置；若要回傳老師確認，請點「複製更新資料」貼給 Tina';
+
+      updateEditModeUI();
+      initMonthControls();
+      renderAll();
+    }
+
+    function logout() {
+      currentUser = null;
+      isEditMode = false;
+      try {
+        localStorage.removeItem(STORAGE_AUTH_KEY);
+      } catch (e) {}
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      const errEl = document.getElementById('login-error');
+
+      const matchedKey = Object.keys(ACCOUNTS).find(k => k.toLowerCase() === u.toLowerCase());
+      if (matchedKey && ACCOUNTS[matchedKey].password === p) {
+        errEl.classList.add('hidden');
+        loginAs(matchedKey);
+      } else {
+        errEl.textContent = '帳號或密碼不正確，請重新確認。';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', logout);
+
+    function initMonthControls() {
+      const select = document.getElementById('month-select');
+      select.innerHTML = '';
+      for (let m = 0; m < 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = `${m + 1} 月`;
+        select.appendChild(opt);
+      }
+      select.value = currentMonth;
+    }
+
+    document.getElementById('month-select').addEventListener('change', (e) => {
+      currentMonth = parseInt(e.target.value, 10);
+      renderAll();
+    });
+
+    document.getElementById('prev-month-btn').addEventListener('click', () => {
+      currentMonth = (currentMonth + 11) % 12;
+      renderAll();
+    });
+
+    document.getElementById('next-month-btn').addEventListener('click', () => {
+      currentMonth = (currentMonth + 1) % 12;
+      renderAll();
+    });
+
+    function renderAll() {
+      if (!currentUser) return;
+      document.getElementById('month-select').value = currentMonth;
+      renderEditPickers();
+      renderMonthPills();
+      renderStudentFilters();
+      renderSummaryStrip();
+      renderGroupBilling();
+      renderAdjustmentSummary();
+      renderCalendar();
+    }
+
+    function renderEditPickers() {
+      const studentPicker = document.getElementById('edit-student-picker');
+      studentPicker.innerHTML = '';
+      if (!currentUser.students.includes(activeEditStudent)) {
+        activeEditStudent = currentUser.students[0];
+      }
+      currentUser.students.forEach(student => {
+        const meta = STUDENT_META[student];
+        const active = activeEditStudent === student;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.student = student;
+        btn.className = active
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-[#111827] text-white ring-2 ring-[#C87A8D] shadow-sm transition-all flex items-center gap-1.5'
+          : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all flex items-center gap-1.5';
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full pointer-events-none" style="background:${meta.dot}"></span><span class="pointer-events-none">${student}</span>${active ? '<span class="text-[10px] pointer-events-none">✓</span>' : ''}`;
+        studentPicker.appendChild(btn);
+      });
+
+      const typePicker = document.getElementById('edit-type-picker');
+      typePicker.innerHTML = '';
+      const allowedTypes = EDIT_TYPES.filter(t => !t.teacherOnly || currentUser.role === 'teacher');
+      if (!allowedTypes.some(t => t.id === activeEditType)) {
+        activeEditType = 'class';
+      }
+      allowedTypes.forEach(t => {
+        const active = activeEditType === t.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.editType = t.id;
+        btn.textContent = t.label;
+        btn.className = active
+          ? `px-3 py-1 rounded-full text-xs font-bold border shadow-sm transition-all ${t.activeClass}`
+          : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all';
+        typePicker.appendChild(btn);
+      });
+
+      const activeTypeObj = allowedTypes.find(t => t.id === activeEditType);
+      const statusEl = document.getElementById('active-edit-status');
+      if (statusEl && activeEditStudent && activeTypeObj) {
+        statusEl.textContent = `目前設定：${activeEditStudent} · ${activeTypeObj.label}`;
+      }
+    }
+
+    document.getElementById('edit-student-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-student]');
+      if (!btn) return;
+      activeEditStudent = btn.dataset.student;
+      renderEditPickers();
+    });
+
+    document.getElementById('edit-type-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-edit-type]');
+      if (!btn) return;
+      activeEditType = btn.dataset.editType;
+      renderEditPickers();
+    });
+
+    function renderMonthPills() {
+      const container = document.getElementById('month-pills');
+      container.innerHTML = '';
+      for (let m = 0; m < 12; m++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = m === currentMonth;
+        btn.textContent = `${m + 1}月`;
+        btn.className = isActive
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-[#C87A8D] text-white shadow-sm transition-all'
+          : 'py-1.5 rounded-lg text-xs font-medium text-[#374151] hover:bg-[#F8EEF1] transition-all';
+        btn.addEventListener('click', () => {
+          currentMonth = m;
+          renderAll();
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function renderStudentFilters() {
+      const bar = document.getElementById('student-filter-bar');
+      bar.innerHTML = '';
+      const allowed = currentUser.students;
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.textContent = '全部顯示';
+      allBtn.className = selectedStudentFilter === 'ALL'
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[#3B2E32] text-white transition-all'
+        : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all';
+      allBtn.addEventListener('click', () => {
+        selectedStudentFilter = 'ALL';
+        renderAll();
+      });
+      bar.appendChild(allBtn);
+
+      allowed.forEach(student => {
+        const meta = STUDENT_META[student];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = selectedStudentFilter === student;
+        btn.className = active
+          ? `px-3 py-1 rounded-full text-xs font-bold ${meta.pillClass} ring-2 ring-[#C87A8D]/40 transition-all flex items-center gap-1.5`
+          : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all flex items-center gap-1.5';
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${meta.dot}"></span><span>${student}</span>`;
+        btn.addEventListener('click', () => {
+          selectedStudentFilter = student;
+          renderAll();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function getVisibleStudents() {
+      if (selectedStudentFilter === 'ALL') return currentUser.students;
+      return [selectedStudentFilter];
+    }
+
+    function renderSummaryStrip() {
+      const strip = document.getElementById('summary-strip');
+      strip.innerHTML = '';
+      const visible = getVisibleStudents();
+
+      visible.forEach(student => {
+        const meta = STUDENT_META[student];
+        const isBiMonthly = meta.group === 'JL';
+        const startM = isBiMonthly ? Math.floor(currentMonth / 2) * 2 : currentMonth;
+        const monthIndices = isBiMonthly ? [startM, startM + 1] : [currentMonth];
+        const periodLabel = isBiMonthly ? `${startM + 1}–${startM + 2}月` : `${currentMonth + 1}月`;
+
+        let totalClasses = 0;
+        const examDates = [];
+        const monthlyRowsHtml = monthIndices.map(mIdx => {
+          const mDates = [];
+          const prefix = `2027-${String(mIdx + 1).padStart(2, '0')}-`;
+          Object.keys(scheduleData).sort().forEach(dateStr => {
+            if (!dateStr.startsWith(prefix)) return;
+            const entry = scheduleData[dateStr];
+            const dayNum = parseInt(dateStr.split('-')[2], 10);
+            if (entry.classes && entry.classes.includes(student)) {
+              const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
+              const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
+              const tag = isExtra ? '(加)' : (isRescheduled ? '(↻)' : '');
+              mDates.push(`${mIdx + 1}/${dayNum}${tag}`);
+            }
+            if (entry.exams && entry.exams.includes(student)) {
+              examDates.push(`${mIdx + 1}/${dayNum}`);
+            }
+          });
+          totalClasses += mDates.length;
+          return `<p><span class="font-semibold">${mIdx + 1}月（${mDates.length} 堂）：</span>${mDates.length ? mDates.join('、') : '尚無排課'}</p>`;
+        }).join('');
+
+        const totalFee = totalClasses * meta.rate;
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-3.5 flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.dot}"></span>
+                <span class="font-bold text-sm text-[#111827]">${student}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#F8EEF1] text-[#9E5266]">${periodLabel}</span>
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${meta.pillClass}">${periodLabel} ${totalClasses} 堂</span>
+            </div>
+            <div class="text-[11px] text-[#111827] space-y-1 leading-relaxed">
+              ${monthlyRowsHtml}
+              <p>
+                <span class="font-semibold">段考：</span>${examDates.length ? examDates.join('、') : '無'}
+              </p>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-[#F1E2E6] flex items-center justify-between text-xs">
+            <span class="text-[#111827]">學費試算 <span class="text-[11px] text-[#374151]">(${totalClasses} 堂 × $${meta.rate.toLocaleString()})</span></span>
+            <span class="font-bold text-[#9E5266]">$${totalFee.toLocaleString()}</span>
+          </div>
+        `;
+        strip.appendChild(card);
+      });
+    }
+
+    function toggleDateEntry(dateStr) {
+      if (!activeEditStudent) return;
+      if ((activeEditType === 'leave' || activeEditType === 'reschedule') && currentUser.role !== 'teacher') {
+        return;
+      }
+      const entry = scheduleData[dateStr]
+        ? {
+            classes: [...(scheduleData[dateStr].classes || [])],
+            exams: [...(scheduleData[dateStr].exams || [])],
+            extraClasses: [...(scheduleData[dateStr].extraClasses || [])],
+            leaveClasses: [...(scheduleData[dateStr].leaveClasses || [])],
+            rescheduledClasses: [...(scheduleData[dateStr].rescheduledClasses || [])]
+          }
+        : { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [] };
+
+      const shortDate = `${parseInt(dateStr.split('-')[1], 10)}/${parseInt(dateStr.split('-')[2], 10)}`;
+      let actionMsg = '';
+
+      if (activeEditType === 'class') {
+        const idx = entry.classes.indexOf(activeEditStudent);
+        if (idx >= 0) {
+          entry.classes.splice(idx, 1);
+          entry.extraClasses = entry.extraClasses.filter(s => s !== activeEditStudent);
+          entry.rescheduledClasses = entry.rescheduledClasses.filter(s => s !== activeEditStudent);
+          actionMsg = `已取消 ${shortDate} ${activeEditStudent} 上課`;
+        } else {
+          entry.classes.push(activeEditStudent);
+          entry.leaveClasses = entry.leaveClasses.filter(s => s !== activeEditStudent);
+          actionMsg = `已標註 ${shortDate} ${activeEditStudent} 上課`;
+        }
+      } else if (activeEditType === 'extra') {
+        const extIdx = entry.extraClasses.indexOf(activeEditStudent);
+        if (extIdx >= 0) {
+          entry.extraClasses.splice(extIdx, 1);
+          entry.classes = entry.classes.filter(s => s !== activeEditStudent);
+          actionMsg = `已取消 ${shortDate} ${activeEditStudent} 加課`;
+        } else {
+          entry.extraClasses.push(activeEditStudent);
+          entry.leaveClasses = entry.leaveClasses.filter(s => s !== activeEditStudent);
+          entry.rescheduledClasses = entry.rescheduledClasses.filter(s => s !== activeEditStudent);
+          if (!entry.classes.includes(activeEditStudent)) {
+            entry.classes.push(activeEditStudent);
+          }
+          actionMsg = `已標註 ${shortDate} ${activeEditStudent} 加課`;
+        }
+      } else if (activeEditType === 'exam') {
+        const exmIdx = entry.exams.indexOf(activeEditStudent);
+        if (exmIdx >= 0) {
+          entry.exams.splice(exmIdx, 1);
+          actionMsg = `已取消 ${shortDate} ${activeEditStudent} 段考`;
+        } else {
+          entry.exams.push(activeEditStudent);
+          actionMsg = `已標註 ${shortDate} ${activeEditStudent} 段考`;
+        }
+      } else if (activeEditType === 'leave') {
+        const lvIdx = entry.leaveClasses.indexOf(activeEditStudent);
+        if (lvIdx >= 0) {
+          entry.leaveClasses.splice(lvIdx, 1);
+          actionMsg = `已取消 ${shortDate} ${activeEditStudent} 請假標記`;
+        } else {
+          entry.leaveClasses.push(activeEditStudent);
+          entry.classes = entry.classes.filter(s => s !== activeEditStudent);
+          entry.extraClasses = entry.extraClasses.filter(s => s !== activeEditStudent);
+          entry.rescheduledClasses = entry.rescheduledClasses.filter(s => s !== activeEditStudent);
+          actionMsg = `已標註 ${shortDate} ${activeEditStudent} 請假／調走（不計堂數）`;
+        }
+      } else if (activeEditType === 'reschedule') {
+        const rsIdx = entry.rescheduledClasses.indexOf(activeEditStudent);
+        if (rsIdx >= 0) {
+          entry.rescheduledClasses.splice(rsIdx, 1);
+          entry.classes = entry.classes.filter(s => s !== activeEditStudent);
+          actionMsg = `已取消 ${shortDate} ${activeEditStudent} 調課新日`;
+        } else {
+          entry.rescheduledClasses.push(activeEditStudent);
+          entry.leaveClasses = entry.leaveClasses.filter(s => s !== activeEditStudent);
+          entry.extraClasses = entry.extraClasses.filter(s => s !== activeEditStudent);
+          if (!entry.classes.includes(activeEditStudent)) {
+            entry.classes.push(activeEditStudent);
+          }
+          actionMsg = `已標註 ${shortDate} ${activeEditStudent} 調課新日（計入堂數）`;
+        }
+      }
+
+      if (entry.classes.length === 0 && entry.exams.length === 0 && entry.leaveClasses.length === 0) {
+        delete scheduleData[dateStr];
+      } else {
+        scheduleData[dateStr] = entry;
+      }
+
+      saveScheduleData();
+      renderAll();
+      showToast(actionMsg);
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const year = 2027;
+      const firstDay = new Date(year, currentMonth, 1).getDay();
+      const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+      const visibleStudents = getVisibleStudents();
+
+      for (let i = 0; i < totalCells; i++) {
+        const dayNum = i - firstDay + 1;
+        const cell = document.createElement('div');
+
+        if (dayNum < 1 || dayNum > daysInMonth) {
+          cell.className = 'calendar-cell bg-[#FAF4F6]/60 p-1.5 sm:p-2';
+          grid.appendChild(cell);
+          continue;
+        }
+
+        const dateStr = `${year}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        const dayOfWeek = i % 7;
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const entry = scheduleData[dateStr] || { classes: [], exams: [] };
+
+        const holidayName = HOLIDAYS_2027[dateStr];
+        cell.className = `calendar-cell ${holidayName ? 'bg-[#FFF7F8]' : 'bg-white'} p-1.5 sm:p-2 flex flex-col gap-1 ${isEditMode ? 'edit-hover select-none' : ''}`;
+
+        const dateHeader = document.createElement('div');
+        dateHeader.className = 'flex items-center justify-between gap-1 mb-0.5';
+        dateHeader.innerHTML = `
+          <span class="text-sm font-bold ${holidayName ? 'text-[#E11D48]' : (isWeekend ? 'text-[#C87A8D]' : 'text-[#111827]')}">${dayNum}</span>
+          ${holidayName ? `<span class="text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.2 rounded bg-[#FFE4E6] text-[#BE123C] border border-[#FECDD3] truncate max-w-[75%]" title="${holidayName}">${holidayName}</span>` : ''}
+        `;
+        cell.appendChild(dateHeader);
+
+        const stack = document.createElement('div');
+        stack.className = 'flex flex-col gap-1';
+
+        const visibleExams = (entry.exams || []).filter(s => visibleStudents.includes(s));
+        visibleExams.forEach(student => {
+          const meta = STUDENT_META[student];
+          const examEl = document.createElement('div');
+          examEl.className = `${meta.examClass} text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded-r-md leading-tight truncate`;
+          examEl.textContent = `${student} 段考`;
+          stack.appendChild(examEl);
+        });
+
+        const visibleClasses = (entry.classes || []).filter(s => visibleStudents.includes(s));
+        visibleClasses.forEach(student => {
+          const meta = STUDENT_META[student];
+          const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
+          const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
+          const pill = document.createElement('div');
+          pill.className = `${meta.pillClass} ${isRescheduled ? 'border-dashed border-[1.5px]' : ''} text-xs sm:text-[13px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center justify-between gap-1 w-fit max-w-full shadow-[0_1px_2px_rgba(0,0,0,0.03)]`;
+          const suffix = isExtra ? '<span class="text-[9px] opacity-80 font-normal">加</span>' : (isRescheduled ? '<span class="text-[10px] font-bold">↻</span>' : '');
+          pill.innerHTML = `<span class="truncate">${student}</span>${suffix}`;
+          stack.appendChild(pill);
+        });
+
+        const visibleLeaves = (entry.leaveClasses || []).filter(s => visibleStudents.includes(s));
+        visibleLeaves.forEach(student => {
+          const leavePill = document.createElement('div');
+          leavePill.className = 'bg-rose-50/80 text-[#111827]/65 border border-rose-200 text-[11px] sm:text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 w-fit max-w-full';
+          leavePill.innerHTML = `<span class="line-through decoration-rose-600 decoration-2 truncate">${student}</span><span class="text-[9px] text-rose-600 font-semibold">假</span>`;
+          stack.appendChild(leavePill);
+        });
+
+        cell.appendChild(stack);
+
+        if (isEditMode) {
+          cell.addEventListener('click', () => toggleDateEntry(dateStr));
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function updateEditModeUI() {
+      const btn = document.getElementById('toggle-edit-btn');
+      const label = document.getElementById('edit-btn-label');
+      const banner = document.getElementById('edit-banner');
+      const syncBtn = document.getElementById('sync-cloud-btn');
+      const exportBtn = document.getElementById('export-json-btn');
+      const resetBtn = document.getElementById('reset-local-btn');
+
+      if (isEditMode) {
+        btn.classList.add('bg-[#C87A8D]', 'text-white', 'border-[#C87A8D]');
+        btn.classList.remove('bg-white', 'text-[#111827]');
+        label.textContent = '結束編輯';
+        banner.classList.remove('hidden');
+        if (APPS_SCRIPT_URL) syncBtn.classList.remove('hidden');
+        exportBtn.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-[#C87A8D]', 'text-white', 'border-[#C87A8D]');
+        btn.classList.add('bg-white', 'text-[#111827]');
+        label.textContent = '開啟編輯模式';
+        banner.classList.add('hidden');
+        syncBtn.classList.add('hidden');
+        exportBtn.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+      isEditMode = !isEditMode;
+      updateEditModeUI();
+      renderCalendar();
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const allowed = currentUser ? currentUser.students : [];
+      const filteredData = {};
+      Object.keys(scheduleData).sort().forEach(dateStr => {
+        const entry = scheduleData[dateStr];
+        const classes = (entry.classes || []).filter(s => allowed.includes(s));
+        const exams = (entry.exams || []).filter(s => allowed.includes(s));
+        const extraClasses = (entry.extraClasses || []).filter(s => allowed.includes(s));
+        const leaveClasses = (entry.leaveClasses || []).filter(s => allowed.includes(s));
+        const rescheduledClasses = (entry.rescheduledClasses || []).filter(s => allowed.includes(s));
+        if (classes.length || exams.length || leaveClasses.length) {
+          filteredData[dateStr] = { classes, exams };
+          if (extraClasses.length) filteredData[dateStr].extraClasses = extraClasses;
+          if (leaveClasses.length) filteredData[dateStr].leaveClasses = leaveClasses;
+          if (rescheduledClasses.length) filteredData[dateStr].rescheduledClasses = rescheduledClasses;
+        }
+      });
+      const jsonText = JSON.stringify(filteredData, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonText).then(() => {
+          showToast(currentUser.role === 'teacher' ? '已複製最新課表資料！可直接貼給我更新網頁' : '已複製您的課表資料！可傳給 Tina 老師確認');
+        }).catch(() => fallbackCopy(jsonText));
+      } else {
+        fallbackCopy(jsonText);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製最新課表資料！');
+      } catch (e) {
+        showToast('複製失敗，請手動檢查資料');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('reset-local-btn').addEventListener('click', () => {
+      scheduleData = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
+      saveScheduleData();
+      renderAll();
+      showToast('已還原為預設課表');
+    });
+
+
+    function countStudentClassesInMonths(student, monthIndices) {
+      let count = 0;
+      monthIndices.forEach(mIdx => {
+        const prefix = `2027-${String(mIdx + 1).padStart(2, '0')}-`;
+        Object.keys(scheduleData).forEach(dateStr => {
+          if (!dateStr.startsWith(prefix)) return;
+          const entry = scheduleData[dateStr];
+          if (entry.classes && entry.classes.includes(student)) {
+            count++;
+          }
+        });
+      });
+      return count;
+    }
+
+    function renderGroupBilling() {
+      const container = document.getElementById('group-billing-strip');
+      container.innerHTML = '';
+      if (!currentUser) return;
+
+      const allowed = currentUser.students;
+      const showJB = allowed.includes('Jill') || allowed.includes('Bert');
+      const showJL = allowed.includes('Jack') || allowed.includes('Luka');
+
+      // Jill & Bert: 1 month billing
+      if (showJB) {
+        const mIdx = currentMonth;
+        const jillCount = countStudentClassesInMonths('Jill', [mIdx]);
+        const bertCount = countStudentClassesInMonths('Bert', [mIdx]);
+        const jillFee = jillCount * STUDENT_META['Jill'].rate;
+        const bertFee = bertCount * STUDENT_META['Bert'].rate;
+        const total = jillFee + bertFee;
+
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-4 border-[#EAD6DC] bg-gradient-to-br from-white to-[#FDF5F7]';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266]">月結（${mIdx + 1} 月）</span>
+              <h3 class="text-sm font-bold text-[#111827] mt-1">Jill & Bert 學費合計</h3>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-[#374151]">本月應繳總額</p>
+              <p class="text-lg font-bold text-[#9E5266]">$${total.toLocaleString()}</p>
+            </div>
+          </div>
+          <div class="text-xs text-[#111827] space-y-1 pt-2 border-t border-[#F1E2E6]">
+            <div class="flex justify-between">
+              <span>Jill（${jillCount} 堂 × $800）</span>
+              <span class="font-semibold">$${jillFee.toLocaleString()}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Bert（${bertCount} 堂 × $550）</span>
+              <span class="font-semibold">$${bertFee.toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+
+      // Jack & Luka: 2 months billing (1-2, 3-4, 5-6, 7-8, 9-10, 11-12)
+      if (showJL) {
+        const startM = Math.floor(currentMonth / 2) * 2;
+        const endM = startM + 1;
+        const jackCount = countStudentClassesInMonths('Jack', [startM, endM]);
+        const lukaCount = countStudentClassesInMonths('Luka', [startM, endM]);
+        const jackFee = jackCount * STUDENT_META['Jack'].rate;
+        const lukaFee = lukaCount * STUDENT_META['Luka'].rate;
+        const total = jackFee + lukaFee;
+
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-4 border-[#EAD6DC] bg-gradient-to-br from-white to-[#F9FBF9]';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E9F3EE] text-[#2F6A50]">雙月合算（${startM + 1}–${endM + 1} 月）</span>
+              <h3 class="text-sm font-bold text-[#111827] mt-1">Jack & Luka 學費合計</h3>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-[#374151]">${startM + 1}–${endM + 1} 月應繳總額</p>
+              <p class="text-lg font-bold text-[#2F6A50]">$${total.toLocaleString()}</p>
+            </div>
+          </div>
+          <div class="text-xs text-[#111827] space-y-1 pt-2 border-t border-[#F1E2E6]">
+            <div class="flex justify-between">
+              <span>Jack（${jackCount} 堂 × $${STUDENT_META['Jack'].rate.toLocaleString()}）</span>
+              <span class="font-semibold">$${jackFee.toLocaleString()}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Luka（${lukaCount} 堂 × $${STUDENT_META['Luka'].rate.toLocaleString()}）</span>
+              <span class="font-semibold">$${lukaFee.toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+
+    function renderAdjustmentSummary() {
+      const container = document.getElementById('adjustment-summary-strip');
+      if (!currentUser) return;
+
+      const monthPrefix = `2027-${String(currentMonth + 1).padStart(2, '0')}-`;
+      const visible = getVisibleStudents();
+      const rows = [];
+      let totalNetDelta = 0;
+
+      visible.forEach(student => {
+        const meta = STUDENT_META[student];
+        const leaves = [];
+        const reschedules = [];
+        const extras = [];
+
+        Object.keys(scheduleData).sort().forEach(dateStr => {
+          if (!dateStr.startsWith(monthPrefix)) return;
+          const entry = scheduleData[dateStr];
+          const dayNum = parseInt(dateStr.split('-')[2], 10);
+          const label = `${currentMonth + 1}/${dayNum}`;
+          if (entry.leaveClasses && entry.leaveClasses.includes(student)) {
+            leaves.push(label);
+          }
+          if (entry.rescheduledClasses && entry.rescheduledClasses.includes(student)) {
+            reschedules.push(`${label} (↻)`);
+          }
+          if (entry.extraClasses && entry.extraClasses.includes(student)) {
+            extras.push(`${label} (加)`);
+          }
+        });
+
+        if (leaves.length || reschedules.length || extras.length) {
+          const netClasses = reschedules.length + extras.length - leaves.length;
+          const netFee = netClasses * meta.rate;
+          totalNetDelta += netFee;
+          rows.push({ student, meta, leaves, reschedules, extras, netClasses, netFee });
+        }
+      });
+
+      if (currentUser.role !== 'teacher' && rows.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      const deltaBadgeClass = totalNetDelta > 0
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : (totalNetDelta < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gray-100 text-[#111827] border-gray-200');
+      const deltaText = totalNetDelta > 0
+        ? `+$${totalNetDelta.toLocaleString()}`
+        : (totalNetDelta < 0 ? `-$${Math.abs(totalNetDelta).toLocaleString()}` : '$0（學費不變）');
+
+      let bodyHtml = '';
+      if (rows.length === 0) {
+        bodyHtml = `<p class="text-xs text-[#374151] py-1">本月目前尚無請假、調課或加課紀錄。</p>`;
+      } else {
+        bodyHtml = `<div class="divide-y divide-[#F1E2E6]">` + rows.map(r => {
+          const feeStr = r.netFee > 0
+            ? `<span class="font-bold text-emerald-700">+$${r.netFee.toLocaleString()}（+${r.netClasses} 堂）</span>`
+            : (r.netFee < 0
+              ? `<span class="font-bold text-rose-600">-$${Math.abs(r.netFee).toLocaleString()}（${r.netClasses} 堂）</span>`
+              : `<span class="font-semibold text-[#111827]">$0（學費不變）</span>`);
+          const eventParts = [];
+          if (r.leaves.length) {
+            eventParts.push(`<span><span class="text-[#374151]">請假／調走：</span>${r.leaves.map(d => `<span class="line-through decoration-rose-600 decoration-2 font-medium">${d}</span>`).join('、')}</span>`);
+          }
+          if (r.reschedules.length) {
+            eventParts.push(`<span><span class="text-[#374151]">調課新日：</span><span class="font-semibold text-[#7E65A8]">${r.reschedules.join('、')}</span></span>`);
+          }
+          if (r.extras.length) {
+            eventParts.push(`<span><span class="text-[#374151]">加課：</span><span class="font-semibold text-[#D47E42]">${r.extras.join('、')}</span></span>`);
+          }
+          return `
+            <div class="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#111827]">
+              <div class="flex items-center gap-2 font-bold min-w-[80px]">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${r.meta.dot}"></span>
+                <span>${r.student}</span>
+              </div>
+              <div class="flex-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                ${eventParts.join('')}
+              </div>
+              <div class="sm:text-right shrink-0">${feeStr}</div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 border-[#EAD6DC]">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 mb-1 border-b border-[#F1E2E6]">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-[#111827]">${currentMonth + 1} 月 調課／請假</span>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${deltaBadgeClass} w-fit">本月學費淨異動：${deltaText}</span>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    // ==================== EXAM RANGE MODAL ====================
+    function openExamModal() {
+      if (!currentUser) return;
+      const select = document.getElementById('exam-student-select');
+      select.innerHTML = '';
+      currentUser.students.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        select.appendChild(opt);
+      });
+      const defaultMonthStr = `2027-${String(currentMonth + 1).padStart(2, '0')}`;
+      document.getElementById('exam-start-date').value = `${defaultMonthStr}-01`;
+      document.getElementById('exam-end-date').value = `${defaultMonthStr}-02`;
+      document.getElementById('exam-modal-error').classList.add('hidden');
+
+      const modal = document.getElementById('exam-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExamModal() {
+      const modal = document.getElementById('exam-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyExamRange(isRemove) {
+      const student = document.getElementById('exam-student-select').value;
+      const startStr = document.getElementById('exam-start-date').value;
+      const endStr = document.getElementById('exam-end-date').value;
+      const errEl = document.getElementById('exam-modal-error');
+
+      if (!startStr || !endStr || startStr > endStr) {
+        errEl.textContent = '請確認開始與結束日期（結束日期不可早於開始日期）。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const cur = new Date(startStr + 'T00:00:00');
+      const end = new Date(endStr + 'T00:00:00');
+      let count = 0;
+
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        const dateStr = `${y}-${m}-${d}`;
+
+        if (!scheduleData[dateStr]) {
+          scheduleData[dateStr] = { classes: [], exams: [], extraClasses: [] };
+        }
+        const entry = scheduleData[dateStr];
+        if (!entry.exams) entry.exams = [];
+
+        if (isRemove) {
+          entry.exams = entry.exams.filter(s => s !== student);
+          if ((!entry.classes || entry.classes.length === 0) && entry.exams.length === 0) {
+            delete scheduleData[dateStr];
+          }
+        } else {
+          if (!entry.exams.includes(student)) {
+            entry.exams.push(student);
+          }
+        }
+        count++;
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      saveScheduleData();
+      const targetMonth = parseInt(startStr.split('-')[1], 10) - 1;
+      if (targetMonth >= 0 && targetMonth < 12) {
+        currentMonth = targetMonth;
+      }
+      closeExamModal();
+      renderAll();
+      showToast(isRemove ? `已清除 ${student} ${count} 天的段考標註` : `已標註 ${student} 共 ${count} 天段考`);
+    }
+
+    document.getElementById('open-exam-modal-btn').addEventListener('click', openExamModal);
+    document.getElementById('close-exam-modal-btn').addEventListener('click', closeExamModal);
+    document.getElementById('cancel-exam-modal-btn').addEventListener('click', closeExamModal);
+    document.getElementById('save-exam-range-btn').addEventListener('click', () => applyExamRange(false));
+    document.getElementById('clear-exam-range-btn').addEventListener('click', () => applyExamRange(true));
+
+
+    async function syncFromCloud() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+        if (!res.ok) return;
+        const cloudData = await res.json();
+        if (cloudData && typeof cloudData === 'object' && Object.keys(cloudData).length > 0) {
+          scheduleData = cloudData;
+          saveScheduleData();
+          if (currentUser) renderAll();
+        }
+      } catch (e) {
+        // 離線或連線失敗時靜默沿用本機資料
+      }
+    }
+
+    document.getElementById('sync-cloud-btn').addEventListener('click', async () => {
+      if (!APPS_SCRIPT_URL) {
+        showToast('尚未設定 Apps Script 網址');
+        return;
+      }
+      const btn = document.getElementById('sync-cloud-btn');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '同步中...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            scheduleData,
+            editor: currentUser ? currentUser.username : 'Unknown',
+            editorLabel: currentUser ? (currentUser.label || currentUser.title) : '未知使用者',
+            summary: `${currentMonth + 1} 月份課表已透過網頁更新`
+          })
+        });
+        const result = await res.json();
+        if (result && result.ok) {
+          showToast('已同步至雲端並通知老師！');
+        } else {
+          showToast('雲端同步失敗，請稍後再試');
+        }
+      } catch (e) {
+        showToast('連線失敗，修改已先暫存於本機');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    });
+
+
+    // ==================== EXPORT SCHEDULE IMAGE (CANVAS 2X) ====================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function generateScheduleImage() {
+      if (!currentUser) return;
+      const students = currentUser.students; // Full group for parents, all 4 (Jill, Bert, Jack, Luka) for Tina
+      const year = 2027;
+      const firstDay = new Date(year, currentMonth, 1).getDay();
+      const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+      const numRows = Math.ceil((firstDay + daysInMonth) / 7);
+
+      const W = 1200;
+      const pad = 34;
+      const headerH = 90;
+      const weekdayH = 44;
+      const cellW = (W - pad * 2) / 7;
+      const cellH = 146;
+      const gridH = weekdayH + numRows * cellH;
+      const footerH = 46;
+      const H = pad + headerH + 16 + gridH + 18 + footerH + pad;
+
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#FDF9FA';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Card
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundRect(ctx, pad, pad, W - pad * 2, headerH, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#EAD6DC';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 30px "Noto Sans TC", sans-serif';
+      const titleText = currentUser.role === 'teacher'
+        ? `2027 年 ${currentMonth + 1} 月 英文家教課表（全體學生）`
+        : `${currentUser.title}（${currentMonth + 1} 月）`;
+      ctx.fillText(titleText, pad + 24, pad + 51);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#9E5266';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('TINA ENGLISH', W - pad - 24, pad + 38);
+      ctx.fillStyle = '#4B5563';
+      ctx.font = 'italic 13px Georgia, serif';
+      ctx.fillText('Stay hungry, stay foolish.', W - pad - 24, pad + 59);
+      ctx.textAlign = 'left';
+
+      // Calendar Container
+      const calY = pad + headerH + 16;
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundRect(ctx, pad, calY, W - pad * 2, gridH, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#EAD6DC';
+      ctx.stroke();
+
+      // Weekday header row
+      ctx.fillStyle = '#F8EEF1';
+      drawRoundRect(ctx, pad, calY, W - pad * 2, weekdayH, 16);
+      ctx.fill();
+      ctx.fillRect(pad, calY + weekdayH - 12, W - pad * 2, 12);
+
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      weekdays.forEach((wd, idx) => {
+        ctx.fillStyle = (idx === 0 || idx === 6) ? '#B86479' : '#111827';
+        ctx.fillText(wd, pad + idx * cellW + cellW / 2, calY + 24);
+      });
+      ctx.textAlign = 'left';
+
+      // Palette map for canvas
+      const styleMap = {
+        Jill: { bg: '#FCE7EE', border: '#F3C4D3', text: '#9F3A5B', exBg: '#FCE7EE', exBar: '#D6688B', exText: '#8A2C4A', dot: '#D6688B' },
+        Bert: { bg: '#EFEAF6', border: '#D8CEE8', text: '#5C467D', exBg: '#EFEAF6', exBar: '#7E65A8', exText: '#4D386E', dot: '#7E65A8' },
+        Jack: { bg: '#FDF0E6', border: '#F2D2B8', text: '#A65A2A', exBg: '#FDF0E6', exBar: '#D47E42', exText: '#8E4718', dot: '#D47E42' },
+        Luka: { bg: '#E9F3EE', border: '#C5E0D2', text: '#2F6A50', exBg: '#E0F2FE', exBar: '#0EA5E9', exText: '#0369A1', dot: '#459470' }
+      };
+
+      // Cells
+      for (let r = 0; r < numRows; r++) {
+        for (let c = 0; c < 7; c++) {
+          const i = r * 7 + c;
+          const dayNum = i - firstDay + 1;
+          const x = pad + c * cellW;
+          const y = calY + weekdayH + r * cellH;
+
+          // Grid lines
+          ctx.strokeStyle = '#F0E1E5';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          if (dayNum < 1 || dayNum > daysInMonth) {
+            ctx.fillStyle = '#FAF4F6';
+            ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+            continue;
+          }
+
+          const dateStr = `${year}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const holidayName = HOLIDAYS_2027[dateStr];
+          if (holidayName) {
+            ctx.fillStyle = '#FFF7F8';
+            ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+          }
+
+          // Day number
+          const isWeekend = c === 0 || c === 6;
+          ctx.fillStyle = holidayName ? '#E11D48' : (isWeekend ? '#C87A8D' : '#111827');
+          ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+          ctx.fillText(String(dayNum), x + 10, y + 24);
+
+          if (holidayName) {
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            const hw = Math.min(ctx.measureText(holidayName).width + 10, cellW - 36);
+            ctx.fillStyle = '#FFE4E6';
+            drawRoundRect(ctx, x + cellW - hw - 8, y + 8, hw, 16, 4);
+            ctx.fill();
+            ctx.fillStyle = '#BE123C';
+            ctx.fillText(holidayName, x + cellW - hw - 3, y + 19);
+          }
+
+          const entry = scheduleData[dateStr] || { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [] };
+          let itemY = y + 36;
+
+          // Exams
+          (entry.exams || []).filter(s => students.includes(s)).forEach(s => {
+            const st = styleMap[s];
+            ctx.fillStyle = st.exBg;
+            ctx.fillRect(x + 8, itemY, cellW - 16, 22);
+            ctx.fillStyle = st.exBar;
+            ctx.fillRect(x + 8, itemY, 4, 22);
+            ctx.fillStyle = st.exText;
+            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${s} 段考`, x + 16, itemY + 16);
+            itemY += 26;
+          });
+
+          // Classes
+          (entry.classes || []).filter(s => students.includes(s)).forEach(s => {
+            const st = styleMap[s];
+            const isExtra = entry.extraClasses && entry.extraClasses.includes(s);
+            const isRes = entry.rescheduledClasses && entry.rescheduledClasses.includes(s);
+            const label = isExtra ? `${s} 加` : (isRes ? `${s} ↻` : s);
+            ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+            const pw = ctx.measureText(label).width + 20;
+            ctx.fillStyle = st.bg;
+            drawRoundRect(ctx, x + 8, itemY, pw, 25, 12);
+            ctx.fill();
+            ctx.strokeStyle = st.border;
+            ctx.lineWidth = isRes ? 1.5 : 1;
+            if (isRes) ctx.setLineDash([3, 2]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = st.text;
+            ctx.fillText(label, x + 18, itemY + 18);
+            itemY += 29;
+          });
+
+          // Leaves
+          (entry.leaveClasses || []).filter(s => students.includes(s)).forEach(s => {
+            const label = `${s} 假`;
+            ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+            const pw = ctx.measureText(label).width + 20;
+            ctx.fillStyle = '#FFF1F2';
+            drawRoundRect(ctx, x + 8, itemY, pw, 25, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#FECDD3';
+            ctx.stroke();
+            ctx.fillStyle = '#6B7280';
+            ctx.fillText(s, x + 18, itemY + 18);
+            const sw = ctx.measureText(s).width;
+            ctx.strokeStyle = '#E11D48';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 17, itemY + 13);
+            ctx.lineTo(x + 19 + sw, itemY + 13);
+            ctx.stroke();
+            ctx.fillStyle = '#E11D48';
+            ctx.fillText('假', x + 21 + sw, itemY + 18);
+            itemY += 29;
+          });
+        }
+      }
+
+      // Clean Legend Footer (Calendar-only, no tuition)
+      const legY = calY + gridH + 34;
+      ctx.font = '600 12px "Noto Sans TC", sans-serif';
+      let lx = pad;
+      students.forEach(s => {
+        const st = styleMap[s];
+        ctx.fillStyle = st.dot;
+        ctx.beginPath();
+        ctx.arc(lx + 6, legY - 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillText(s, lx + 16, legY);
+        lx += ctx.measureText(s).width + 34;
+      });
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '11px "Noto Sans TC", sans-serif';
+      ctx.fillText('TINA ENGLISH · 2027 課表', W - pad, legY);
+      ctx.textAlign = 'left';
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const fileName = `TINA_ENGLISH_2027_${currentMonth + 1}月課表.png`;
+
+      const imgEl = document.getElementById('exported-schedule-img');
+      const dlLink = document.getElementById('download-img-link');
+      imgEl.src = dataUrl;
+      dlLink.href = dataUrl;
+      dlLink.download = fileName;
+
+      const modal = document.getElementById('image-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      showToast('已產生課表圖片，可點擊下載或長按儲存');
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('image-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let lastExportedDataUrl = '';
+    let lastExportedFileName = 'schedule.png';
+
+    document.getElementById('export-image-btn').addEventListener('click', () => {
+      generateScheduleImage();
+      lastExportedDataUrl = document.getElementById('exported-schedule-img').src;
+      lastExportedFileName = document.getElementById('download-img-link').download;
+    });
+    document.getElementById('close-img-modal-btn').addEventListener('click', closeImageModal);
+    document.getElementById('close-img-modal-btn-2').addEventListener('click', closeImageModal);
+
+    document.getElementById('share-save-img-btn').addEventListener('click', async () => {
+      if (!lastExportedDataUrl) return;
+      try {
+        const res = await fetch(lastExportedDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], lastExportedFileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: '2027 英文課表'
+          });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      showToast('請直接長按上方圖片 → 選擇「加入照片 / 儲存圖片」存入相簿');
+    });
+
+    tryAutoLogin();
+    syncFromCloud();
+  </script>
+</body>
+</html>
