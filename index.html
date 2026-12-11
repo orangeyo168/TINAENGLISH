@@ -748,9 +748,27 @@
       strip.innerHTML = '';
       const visible = getVisibleStudents();
 
+      if (currentUser && currentUser.role === 'teacher') {
+        let monthlyGrandTotal = 0;
+        currentUser.students.forEach(s => {
+          const cnt = countStudentClassesInMonths(s, [currentMonth]);
+          monthlyGrandTotal += cnt * STUDENT_META[s].rate;
+        });
+        const totalBanner = document.createElement('div');
+        totalBanner.className = 'col-span-full glass-card rounded-2xl px-4 py-3 border-[#EAD6DC] bg-gradient-to-r from-white to-[#FDF5F7] flex items-center justify-between';
+        totalBanner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266]">${currentMonth + 1} 月</span>
+            <span class="text-sm font-bold text-[#111827]">當月學費加總</span>
+          </div>
+          <span class="text-base sm:text-lg font-bold text-[#9E5266]">共 $${monthlyGrandTotal.toLocaleString()}</span>
+        `;
+        strip.appendChild(totalBanner);
+      }
+
       visible.forEach(student => {
         const meta = STUDENT_META[student];
-        const isBiMonthly = meta.group === 'JL';
+        const isBiMonthly = meta.group === 'JL' && (!currentUser || currentUser.role !== 'teacher');
         const startM = isBiMonthly ? Math.floor(currentMonth / 2) * 2 : currentMonth;
         const monthIndices = isBiMonthly ? [startM, startM + 1] : [currentMonth];
         const periodLabel = isBiMonthly ? `${startM + 1}–${startM + 2}月` : `${currentMonth + 1}月`;
@@ -1086,6 +1104,13 @@
       container.innerHTML = '';
       if (!currentUser) return;
 
+      if (currentUser.role === 'teacher') {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 mb-4';
       const allowed = currentUser.students;
       const showJB = allowed.includes('Jill') || allowed.includes('Bert');
       const showJL = allowed.includes('Jack') || allowed.includes('Luka');
