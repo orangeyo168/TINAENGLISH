@@ -250,7 +250,7 @@
             </button>
             <button id="export-json-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors hidden">
-              複製更新資料
+              複製課表
             </button>
             <button id="reset-local-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#9E5266] hover:bg-rose-50 transition-colors hidden">
@@ -549,8 +549,8 @@
         roleBadge.classList.add('hidden');
       }
       document.getElementById('edit-sync-hint').textContent = currentUser.role === 'teacher'
-        ? '修改暫存於本機；同步給家長請點「複製更新資料」貼給我更新網頁'
-        : '修改暫存於您的裝置；若要回傳老師確認，請點「複製更新資料」貼給 Tina';
+        ? '修改暫存於本機；同步給家長請點「複製課表」貼上分享'
+        : '修改暫存於您的裝置；若要回傳老師確認，請點「複製課表」貼給 Tina';
 
       updateEditModeUI();
       initMonthControls();
@@ -1034,29 +1034,42 @@
     });
 
     document.getElementById('export-json-btn').addEventListener('click', () => {
-      const allowed = currentUser ? currentUser.students : [];
-      const filteredData = {};
-      Object.keys(scheduleData).sort().forEach(dateStr => {
-        const entry = scheduleData[dateStr];
-        const classes = (entry.classes || []).filter(s => allowed.includes(s));
-        const exams = (entry.exams || []).filter(s => allowed.includes(s));
-        const extraClasses = (entry.extraClasses || []).filter(s => allowed.includes(s));
-        const leaveClasses = (entry.leaveClasses || []).filter(s => allowed.includes(s));
-        const rescheduledClasses = (entry.rescheduledClasses || []).filter(s => allowed.includes(s));
-        if (classes.length || exams.length || leaveClasses.length) {
-          filteredData[dateStr] = { classes, exams };
-          if (extraClasses.length) filteredData[dateStr].extraClasses = extraClasses;
-          if (leaveClasses.length) filteredData[dateStr].leaveClasses = leaveClasses;
-          if (rescheduledClasses.length) filteredData[dateStr].rescheduledClasses = rescheduledClasses;
-        }
+      const studentsToCopy = currentUser ? currentUser.students : [];
+      const blocks = [];
+
+      studentsToCopy.forEach(student => {
+        const meta = STUDENT_META[student];
+        const isBiMonthly = meta.group === 'JL';
+        const startM = isBiMonthly ? Math.floor(currentMonth / 2) * 2 : currentMonth;
+        const monthIndices = isBiMonthly ? [startM, startM + 1] : [currentMonth];
+
+        const lines = [student];
+        monthIndices.forEach(mIdx => {
+          const mDates = [];
+          const prefix = `2027-${String(mIdx + 1).padStart(2, '0')}-`;
+          Object.keys(scheduleData).sort().forEach(dateStr => {
+            if (!dateStr.startsWith(prefix)) return;
+            const entry = scheduleData[dateStr];
+            const dayNum = parseInt(dateStr.split('-')[2], 10);
+            if (entry.classes && entry.classes.includes(student)) {
+              const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
+              const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
+              const tag = isExtra ? '(加)' : (isRescheduled ? '(↻)' : '');
+              mDates.push(`${mIdx + 1}/${dayNum}${tag}`);
+            }
+          });
+          lines.push(`${mIdx + 1}月（${mDates.length} 堂）：${mDates.length ? mDates.join('、') : '尚無排課'}`);
+        });
+        blocks.push(lines.join('\n'));
       });
-      const jsonText = JSON.stringify(filteredData, null, 2);
+
+      const copyText = blocks.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(jsonText).then(() => {
-          showToast(currentUser.role === 'teacher' ? '已複製最新課表資料！可直接貼給我更新網頁' : '已複製您的課表資料！可傳給 Tina 老師確認');
-        }).catch(() => fallbackCopy(jsonText));
+        navigator.clipboard.writeText(copyText).then(() => {
+          showToast('已複製課表！可直接貼上分享');
+        }).catch(() => fallbackCopy(copyText));
       } else {
-        fallbackCopy(jsonText);
+        fallbackCopy(copyText);
       }
     });
 
@@ -1069,7 +1082,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('已複製最新課表資料！');
+        showToast('已複製課表！可直接貼上分享');
       } catch (e) {
         showToast('複製失敗，請手動檢查資料');
       }
