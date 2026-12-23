@@ -237,6 +237,14 @@
               </svg>
               <span>輸出課表圖</span>
             </button>
+            <button id="export-json-btn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              <span>複製課表</span>
+            </button>
             <button id="toggle-edit-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -247,10 +255,6 @@
             <button id="sync-cloud-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#459470] hover:bg-[#387C5D] text-white transition-colors hidden">
               儲存並同步雲端
-            </button>
-            <button id="export-json-btn" type="button"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] transition-colors hidden">
-              複製課表
             </button>
             <button id="reset-local-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#9E5266] hover:bg-rose-50 transition-colors hidden">
@@ -310,6 +314,35 @@
     </footer>
   </div>
 
+
+  <!-- ==================== COPY SCHEDULE CHOICE MODAL ==================== -->
+  <div id="copy-choice-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F0E1E5]">
+        <div>
+          <h2 class="text-base font-bold text-[#111827]">複製課表文字</h2>
+          <p id="copy-choice-students" class="text-xs text-[#374151] mt-0.5"></p>
+        </div>
+        <button id="close-copy-modal-btn" type="button" class="w-8 h-8 rounded-lg hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="py-4 space-y-2.5">
+        <button id="copy-single-month-btn" type="button"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#C87A8D] hover:bg-[#B46579] text-white transition-colors shadow-sm">
+          複製單月
+        </button>
+        <button id="copy-bi-month-btn" type="button"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#2E7D5B] hover:bg-[#226347] text-white transition-colors shadow-sm">
+          複製雙月
+        </button>
+        <button id="cancel-copy-modal-btn" type="button"
+          class="w-full py-2 px-4 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#374151] hover:bg-[#FDF2F5] transition-colors">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== EXAM RANGE INPUT MODAL ==================== -->
   <div id="exam-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
@@ -478,6 +511,7 @@
     let currentUser = null;
     let currentMonth = 0;
     let selectedStudentFilters = [];
+    let summaryViewMode = 'single';
     let isEditMode = false;
     let activeEditStudent = null;
     let activeEditType = 'class';
@@ -529,6 +563,7 @@
     function loginAs(username) {
       currentUser = { username, ...ACCOUNTS[username] };
       selectedStudentFilters = [];
+      summaryViewMode = 'single';
       isEditMode = false;
       activeEditStudent = currentUser.students[0];
       activeEditType = 'class';
@@ -757,28 +792,45 @@
       const visible = getVisibleStudents();
 
       if (currentUser && currentUser.role === 'teacher') {
-        let monthlyGrandTotal = 0;
+        const isBi = summaryViewMode === 'bi';
+        const startM = Math.floor(currentMonth / 2) * 2;
+        const mIndices = isBi ? [startM, startM + 1] : [currentMonth];
+        const badgeText = isBi ? `${startM + 1}–${startM + 2} 月` : `${currentMonth + 1} 月`;
+        const titleText = isBi ? '雙月學費加總' : '當月學費加總';
+        let grandTotal = 0;
         visible.forEach(s => {
-          const cnt = countStudentClassesInMonths(s, [currentMonth]);
-          monthlyGrandTotal += cnt * STUDENT_META[s].rate;
+          const cnt = countStudentClassesInMonths(s, mIndices);
+          grandTotal += cnt * STUDENT_META[s].rate;
         });
         const isFiltered = selectedStudentFilters.length > 0;
         const filterLabel = isFiltered ? `（${visible.join('、')}）` : '';
         const totalBanner = document.createElement('div');
-        totalBanner.className = 'col-span-full glass-card rounded-2xl px-4 py-3 border-[#EAD6DC] bg-gradient-to-r from-white to-[#FDF5F7] flex items-center justify-between';
+        totalBanner.className = 'col-span-full glass-card rounded-2xl px-4 py-3 border-[#EAD6DC] bg-gradient-to-r from-white to-[#FDF5F7] flex items-center justify-between gap-3 flex-wrap';
         totalBanner.innerHTML = `
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266]">${currentMonth + 1} 月</span>
-            <span class="text-sm font-bold text-[#111827]">當月學費加總${filterLabel}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266]">${badgeText}</span>
+            <span class="text-sm font-bold text-[#111827]">${titleText}${filterLabel}</span>
+            <div class="inline-flex rounded-full bg-[#F3E6EA] p-0.5 ml-1">
+              <button type="button" data-summary-mode="single" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${!isBi ? 'bg-white text-[#9E5266] shadow-sm' : 'text-[#374151] hover:text-[#111827]'}">單月</button>
+              <button type="button" data-summary-mode="bi" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${isBi ? 'bg-white text-[#2F6A50] shadow-sm' : 'text-[#374151] hover:text-[#111827]'}">雙月</button>
+            </div>
           </div>
-          <span class="text-base sm:text-lg font-bold text-[#9E5266]">共 $${monthlyGrandTotal.toLocaleString()}</span>
+          <span class="text-base sm:text-lg font-bold text-[#9E5266]">共 $${grandTotal.toLocaleString()}</span>
         `;
+        totalBanner.querySelectorAll('[data-summary-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            summaryViewMode = btn.dataset.summaryMode;
+            renderSummaryStrip();
+          });
+        });
         strip.appendChild(totalBanner);
       }
 
       visible.forEach(student => {
         const meta = STUDENT_META[student];
-        const isBiMonthly = meta.group === 'JL' && (!currentUser || currentUser.role !== 'teacher');
+        const isBiMonthly = (currentUser && currentUser.role === 'teacher')
+          ? summaryViewMode === 'bi'
+          : meta.group === 'JL';
         const startM = isBiMonthly ? Math.floor(currentMonth / 2) * 2 : currentMonth;
         const monthIndices = isBiMonthly ? [startM, startM + 1] : [currentMonth];
         const periodLabel = isBiMonthly ? `${startM + 1}–${startM + 2}月` : `${currentMonth + 1}月`;
@@ -1015,7 +1067,6 @@
       const label = document.getElementById('edit-btn-label');
       const banner = document.getElementById('edit-banner');
       const syncBtn = document.getElementById('sync-cloud-btn');
-      const exportBtn = document.getElementById('export-json-btn');
       const resetBtn = document.getElementById('reset-local-btn');
 
       if (isEditMode) {
@@ -1024,7 +1075,6 @@
         label.textContent = '結束編輯';
         banner.classList.remove('hidden');
         if (APPS_SCRIPT_URL) syncBtn.classList.remove('hidden');
-        exportBtn.classList.remove('hidden');
         resetBtn.classList.remove('hidden');
       } else {
         btn.classList.remove('bg-[#C87A8D]', 'text-white', 'border-[#C87A8D]');
@@ -1032,7 +1082,6 @@
         label.textContent = '開啟編輯模式';
         banner.classList.add('hidden');
         syncBtn.classList.add('hidden');
-        exportBtn.classList.add('hidden');
         resetBtn.classList.add('hidden');
       }
     }
@@ -1043,17 +1092,35 @@
       renderCalendar();
     });
 
-    document.getElementById('export-json-btn').addEventListener('click', () => {
-      const studentsToCopy = currentUser ? currentUser.students : [];
+    function closeCopyModal() {
+      const modal = document.getElementById('copy-choice-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openCopyModal() {
+      const studentsToCopy = currentUser ? getVisibleStudents() : [];
+      const startM = Math.floor(currentMonth / 2) * 2;
+      document.getElementById('copy-choice-students').textContent = `對象：${studentsToCopy.join('、')}`;
+      document.getElementById('copy-single-month-btn').textContent = `複製單月（${currentMonth + 1} 月）`;
+      document.getElementById('copy-bi-month-btn').textContent = `複製雙月（${startM + 1}–${startM + 2} 月）`;
+      const modal = document.getElementById('copy-choice-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyScheduleText(mode) {
+      const studentsToCopy = currentUser ? getVisibleStudents() : [];
+      const startM = Math.floor(currentMonth / 2) * 2;
+      const monthIndices = mode === 'bi' ? [startM, startM + 1] : [currentMonth];
+      const periodText = mode === 'bi' ? `${startM + 1}–${startM + 2}月` : `${currentMonth + 1}月`;
       const blocks = [];
+      const studentFees = [];
 
       studentsToCopy.forEach(student => {
         const meta = STUDENT_META[student];
-        const isBiMonthly = meta.group === 'JL';
-        const startM = isBiMonthly ? Math.floor(currentMonth / 2) * 2 : currentMonth;
-        const monthIndices = isBiMonthly ? [startM, startM + 1] : [currentMonth];
-
         const lines = [student];
+        let totalClasses = 0;
         monthIndices.forEach(mIdx => {
           const mDates = [];
           const prefix = `2027-${String(mIdx + 1).padStart(2, '0')}-`;
@@ -1068,19 +1135,40 @@
               mDates.push(`${mIdx + 1}/${dayNum}${tag}`);
             }
           });
+          totalClasses += mDates.length;
           lines.push(`${mIdx + 1}月（${mDates.length} 堂）：${mDates.length ? mDates.join('、') : '尚無排課'}`);
         });
+        const totalFee = totalClasses * meta.rate;
+        studentFees.push(totalFee);
+        lines.push('');
+        lines.push(`-共${totalClasses}堂, ${meta.rate}*${totalClasses}= ${totalFee.toLocaleString()}`);
         blocks.push(lines.join('\n'));
       });
 
-      const copyText = blocks.join('\n');
+      if (studentFees.length >= 2) {
+        const grandTotal = studentFees.reduce((sum, f) => sum + f, 0);
+        const breakdown = studentFees.map(f => f.toLocaleString()).join(' + ');
+        blocks.push(`總計：${breakdown} = $${grandTotal.toLocaleString()}`);
+      }
+
+      const copyText = blocks.join('\n\n');
+      closeCopyModal();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(copyText).then(() => {
-          showToast('已複製課表！可直接貼上分享');
+          showToast(`已複製 ${studentsToCopy.join('、')}（${periodText}）課表文字！`);
         }).catch(() => fallbackCopy(copyText));
       } else {
         fallbackCopy(copyText);
       }
+    }
+
+    document.getElementById('export-json-btn').addEventListener('click', openCopyModal);
+    document.getElementById('close-copy-modal-btn').addEventListener('click', closeCopyModal);
+    document.getElementById('cancel-copy-modal-btn').addEventListener('click', closeCopyModal);
+    document.getElementById('copy-single-month-btn').addEventListener('click', () => copyScheduleText('single'));
+    document.getElementById('copy-bi-month-btn').addEventListener('click', () => copyScheduleText('bi'));
+    document.getElementById('copy-choice-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'copy-choice-modal') closeCopyModal();
     });
 
     function fallbackCopy(text) {
