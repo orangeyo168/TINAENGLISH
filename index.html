@@ -477,7 +477,7 @@
 
     let currentUser = null;
     let currentMonth = 0;
-    let selectedStudentFilter = 'ALL';
+    let selectedStudentFilters = [];
     let isEditMode = false;
     let activeEditStudent = null;
     let activeEditType = 'class';
@@ -528,7 +528,7 @@
 
     function loginAs(username) {
       currentUser = { username, ...ACCOUNTS[username] };
-      selectedStudentFilter = 'ALL';
+      selectedStudentFilters = [];
       isEditMode = false;
       activeEditStudent = currentUser.students[0];
       activeEditType = 'class';
@@ -709,14 +709,15 @@
       bar.innerHTML = '';
       const allowed = currentUser.students;
 
+      const isAllActive = selectedStudentFilters.length === 0;
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.textContent = '全部顯示';
-      allBtn.className = selectedStudentFilter === 'ALL'
+      allBtn.className = isAllActive
         ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[#3B2E32] text-white transition-all'
         : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all';
       allBtn.addEventListener('click', () => {
-        selectedStudentFilter = 'ALL';
+        selectedStudentFilters = [];
         renderAll();
       });
       bar.appendChild(allBtn);
@@ -725,13 +726,20 @@
         const meta = STUDENT_META[student];
         const btn = document.createElement('button');
         btn.type = 'button';
-        const active = selectedStudentFilter === student;
+        const active = selectedStudentFilters.includes(student);
         btn.className = active
           ? `px-3 py-1 rounded-full text-xs font-bold ${meta.pillClass} ring-2 ring-[#C87A8D]/40 transition-all flex items-center gap-1.5`
           : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#EAD6DC] text-[#111827] hover:bg-[#F8EEF1] transition-all flex items-center gap-1.5';
-        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${meta.dot}"></span><span>${student}</span>`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${active ? '#FFFFFF' : meta.dot}"></span><span>${student}</span>`;
         btn.addEventListener('click', () => {
-          selectedStudentFilter = student;
+          if (selectedStudentFilters.includes(student)) {
+            selectedStudentFilters = selectedStudentFilters.filter(s => s !== student);
+          } else {
+            selectedStudentFilters = [...selectedStudentFilters, student];
+          }
+          if (selectedStudentFilters.length === allowed.length) {
+            selectedStudentFilters = [];
+          }
           renderAll();
         });
         bar.appendChild(btn);
@@ -739,8 +747,8 @@
     }
 
     function getVisibleStudents() {
-      if (selectedStudentFilter === 'ALL') return currentUser.students;
-      return [selectedStudentFilter];
+      if (selectedStudentFilters.length === 0) return currentUser.students;
+      return currentUser.students.filter(s => selectedStudentFilters.includes(s));
     }
 
     function renderSummaryStrip() {
