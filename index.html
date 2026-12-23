@@ -758,16 +758,18 @@
 
       if (currentUser && currentUser.role === 'teacher') {
         let monthlyGrandTotal = 0;
-        currentUser.students.forEach(s => {
+        visible.forEach(s => {
           const cnt = countStudentClassesInMonths(s, [currentMonth]);
           monthlyGrandTotal += cnt * STUDENT_META[s].rate;
         });
+        const isFiltered = selectedStudentFilters.length > 0;
+        const filterLabel = isFiltered ? `（${visible.join('、')}）` : '';
         const totalBanner = document.createElement('div');
         totalBanner.className = 'col-span-full glass-card rounded-2xl px-4 py-3 border-[#EAD6DC] bg-gradient-to-r from-white to-[#FDF5F7] flex items-center justify-between';
         totalBanner.innerHTML = `
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F8EEF1] text-[#9E5266]">${currentMonth + 1} 月</span>
-            <span class="text-sm font-bold text-[#111827]">當月學費加總</span>
+            <span class="text-sm font-bold text-[#111827]">當月學費加總${filterLabel}</span>
           </div>
           <span class="text-base sm:text-lg font-bold text-[#9E5266]">共 $${monthlyGrandTotal.toLocaleString()}</span>
         `;
