@@ -1163,22 +1163,33 @@
           ? classTimes[0]
           : null;
 
+        const mobileShortExam = { 'Jill': 'Ji段考', 'Bert': 'B段考', 'Jack': 'J段考', 'Luka': 'L段考' };
+        const visibleExams = (entry.exams || []).filter(s => visibleStudents.includes(s));
+        const inlineExam = (!sharedTime && !holidayName && visibleExams.length > 0) ? visibleExams[0] : null;
+        const stackedExams = inlineExam ? visibleExams.slice(1) : visibleExams;
+
         const dateHeader = document.createElement('div');
-        dateHeader.className = 'flex items-center justify-between gap-0.5 px-0.5 sm:px-0 mb-0.5 flex-wrap';
+        dateHeader.className = `flex items-center ${inlineExam ? 'gap-1' : 'justify-between gap-0.5 flex-wrap'} px-0.5 sm:px-0 mb-0.5`;
+        let headerRightHtml = '';
+        if (sharedTime) {
+          headerRightHtml = `<span class="time-badge-shared text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full whitespace-nowrap">${sharedTime}</span>`;
+        } else if (holidayName) {
+          headerRightHtml = `<span class="text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.2 rounded bg-[#FEE2E2] text-[#B91C1C] leading-tight truncate max-w-[74%]" title="${holidayName}">${holidayName}</span>`;
+        } else if (inlineExam) {
+          const meta = STUDENT_META[inlineExam];
+          const shortLbl = (currentUser.role !== 'teacher' && inlineExam === 'Jill') ? 'J段考' : mobileShortExam[inlineExam];
+          headerRightHtml = `<div class="${meta.examClass} flex-1 min-w-0 text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.5 rounded-r-md leading-tight text-center sm:text-left truncate"><span class="hidden sm:inline">${inlineExam} 段考</span><span class="sm:hidden">${shortLbl}</span></div>`;
+        }
         dateHeader.innerHTML = `
-          <span class="text-xs sm:text-sm font-bold ${holidayName ? 'text-[#DC2626]' : (isWeekend ? 'text-[#B84A6A]' : 'text-[#111827]')}">${dayNum}</span>
-          ${sharedTime
-            ? `<span class="time-badge-shared text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full whitespace-nowrap">${sharedTime}</span>`
-            : (holidayName ? `<span class="text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.2 rounded bg-[#FEE2E2] text-[#B91C1C] leading-tight truncate max-w-[74%]" title="${holidayName}">${holidayName}</span>` : '')}
+          <span class="text-xs sm:text-sm font-bold shrink-0 ${holidayName ? 'text-[#DC2626]' : (isWeekend ? 'text-[#B84A6A]' : 'text-[#111827]')}">${dayNum}</span>
+          ${headerRightHtml}
         `;
         cell.appendChild(dateHeader);
 
         const stack = document.createElement('div');
         stack.className = 'flex flex-col gap-1';
 
-        const mobileShortExam = { 'Jill': 'Ji段考', 'Bert': 'B段考', 'Jack': 'J段考', 'Luka': 'L段考' };
-        const visibleExams = (entry.exams || []).filter(s => visibleStudents.includes(s));
-        visibleExams.forEach(student => {
+        stackedExams.forEach(student => {
           const meta = STUDENT_META[student];
           const examEl = document.createElement('div');
           examEl.className = `${meta.examClass} text-[10px] sm:text-xs font-bold px-1 sm:px-2 py-0.5 rounded-r-md leading-tight text-center sm:text-left`;
@@ -1730,8 +1741,35 @@
       const headerH = 90;
       const weekdayH = 44;
       const cellW = (W - pad * 2) / 7;
-      const cellH = 146;
-      const gridH = weekdayH + numRows * cellH;
+      const minCellH = 146;
+      const rowHeights = [];
+      for (let r = 0; r < numRows; r++) {
+        let maxNeeded = minCellH;
+        for (let c = 0; c < 7; c++) {
+          const dayNum = r * 7 + c - firstDay + 1;
+          if (dayNum < 1 || dayNum > daysInMonth) continue;
+          const dStr = `${year}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const hName = HOLIDAYS_2027[dStr];
+          const e = scheduleData[dStr] || { classes: [], exams: [], leaveClasses: [], times: {} };
+          const dExams = (e.exams || []).filter(s => students.includes(s));
+          const dClasses = (e.classes || []).filter(s => students.includes(s));
+          const dLeaves = (e.leaveClasses || []).filter(s => students.includes(s));
+          const tMap = e.times || {};
+          const ct = dClasses.map(s => tMap[s] || '').filter(Boolean);
+          const sTime = (dClasses.length >= 2 && ct.length === dClasses.length && ct.every(t => t === ct[0])) ? ct[0] : null;
+          const hasInlineExam = (!hName && !sTime && dExams.length > 0);
+          const stackedExamCount = hasInlineExam ? dExams.length - 1 : dExams.length;
+          let needed = 36 + stackedExamCount * 30;
+          dClasses.forEach(s => {
+            const hasIndTime = (!sTime && tMap[s]);
+            needed += (hasIndTime ? 44 : 30) + 4;
+          });
+          needed += dLeaves.length * 29 + 10;
+          if (needed > maxNeeded) maxNeeded = needed;
+        }
+        rowHeights.push(maxNeeded);
+      }
+      const gridH = weekdayH + rowHeights.reduce((a, b) => a + b, 0);
       const footerH = 46;
       const H = pad + headerH + 16 + gridH + 18 + footerH + pad;
 
@@ -1802,12 +1840,14 @@
       };
 
       // Cells
+      let curRowY = calY + weekdayH;
       for (let r = 0; r < numRows; r++) {
+        const cellH = rowHeights[r];
         for (let c = 0; c < 7; c++) {
           const i = r * 7 + c;
           const dayNum = i - firstDay + 1;
           const x = pad + c * cellW;
-          const y = calY + weekdayH + r * cellH;
+          const y = curRowY;
 
           // Grid lines
           ctx.strokeStyle = '#DEC2CA';
@@ -1851,6 +1891,10 @@
             ? cTimes[0]
             : null;
 
+          const dayExams = (entry.exams || []).filter(s => students.includes(s));
+          const inlineExam = (!sharedTime && !holidayName && dayExams.length > 0) ? dayExams[0] : null;
+          const stackedExams = inlineExam ? dayExams.slice(1) : dayExams;
+
           if (sharedTime) {
             ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             const tw = ctx.measureText(sharedTime).width + 12;
@@ -1866,12 +1910,24 @@
             ctx.textAlign = 'center';
             ctx.fillText(sharedTime, tx + tw / 2, ty + 14);
             ctx.textAlign = 'left';
+          } else if (inlineExam) {
+            const st = styleMap[inlineExam];
+            const exX = x + 38;
+            const exW = cellW - 46;
+            ctx.fillStyle = st.exBg;
+            drawRoundRect(ctx, exX, y + 6, exW, 24, 6);
+            ctx.fill();
+            ctx.fillStyle = st.exText;
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${inlineExam} 段考`, exX + exW / 2, y + 22);
+            ctx.textAlign = 'left';
           }
 
           let itemY = y + 36;
 
-          // Exams (full-width vivid bar)
-          (entry.exams || []).filter(s => students.includes(s)).forEach(s => {
+          // Remaining stacked exams (full-width vivid bar)
+          stackedExams.forEach(s => {
             const st = styleMap[s];
             ctx.fillStyle = st.exBg;
             drawRoundRect(ctx, x + 8, itemY, cellW - 16, 26, 6);
@@ -1941,6 +1997,7 @@
             itemY += 29;
           });
         }
+        curRowY += cellH;
       }
 
       // Clean Legend Footer (Calendar-only, no tuition)
