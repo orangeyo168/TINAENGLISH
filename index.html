@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>2027 英文家教課表 | Tina's Tutoring Schedule</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -176,10 +179,16 @@
         </div>
       </div>
 
-      <button id="logout-btn" type="button"
-        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F8EEF1] hover:bg-[#F1DDE3] text-[#9E5266] border border-[#EAD6DC] transition-colors shrink-0">
-        登出
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="force-reload-btn" type="button" title="重新載入最新課表與介面" aria-label="重新載入最新版本"
+          class="w-8 h-8 rounded-xl text-base font-bold bg-white hover:bg-[#FDF2F5] text-[#9E5266] border border-[#EAD6DC] flex items-center justify-center transition-colors">
+          ↻
+        </button>
+        <button id="logout-btn" type="button"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F8EEF1] hover:bg-[#F1DDE3] text-[#9E5266] border border-[#EAD6DC] transition-colors shrink-0">
+          登出
+        </button>
+      </div>
     </header>
 
     <!-- Quick Click-to-Edit Toolbar -->
@@ -2005,6 +2014,17 @@
       }
       showToast('請直接長按上方圖片 → 選擇「加入照片 / 儲存圖片」存入相簿');
     });
+
+    const forceReloadBtn = document.getElementById('force-reload-btn');
+    if (forceReloadBtn) {
+      forceReloadBtn.addEventListener('click', () => {
+        showToast('正在載入最新版本...');
+        setTimeout(() => {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          window.location.replace(`${base}?v=${Date.now()}`);
+        }, 150);
+      });
+    }
 
     tryAutoLogin();
     syncFromCloud();
