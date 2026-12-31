@@ -63,14 +63,21 @@
     }
 
     .exam-jill {
-      background-color: #9F2B50;
+      background-color: #16A34A;
       color: #FFFFFF;
-      border-left: 4px solid #6E1733;
+      border-left: 4px solid #15803D;
+    }
+    .time-badge-shared {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
     }
     .exam-bert {
-      background-color: #4F3780;
-      color: #FFFFFF;
-      border-left: 4px solid #35215E;
+      background-color: #FACC15;
+      color: #111827;
+      border-left: 4px solid #CA8A04;
     }
     .exam-jack {
       background-color: #B45309;
@@ -344,6 +351,45 @@
     </div>
   </div>
 
+  <!-- ==================== CUSTOM TIME MODAL ==================== -->
+  <div id="time-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F0E1E5]">
+        <div>
+          <h2 class="text-base font-bold text-[#111827]">標註改期時間</h2>
+          <p id="time-modal-subtitle" class="text-xs text-[#374151] mt-0.5"></p>
+        </div>
+        <button id="close-time-modal-btn" type="button" class="w-8 h-8 rounded-lg hover:bg-[#F8EEF1] flex items-center justify-center text-[#374151]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="py-4 space-y-3">
+        <div class="flex flex-wrap gap-1.5" id="time-preset-btns">
+          <button type="button" data-time="08:30" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">08:30</button>
+          <button type="button" data-time="09:00" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">09:00</button>
+          <button type="button" data-time="18:40" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">18:40</button>
+          <button type="button" data-time="19:00" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">19:00</button>
+          <button type="button" data-time="20:00" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">20:00</button>
+        </div>
+        <div>
+          <label for="time-modal-input" class="block text-xs font-semibold text-[#111827] mb-1">自訂時間（24 小時制）</label>
+          <input id="time-modal-input" type="time" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/40" />
+        </div>
+        <label id="time-apply-all-wrap" class="flex items-center gap-2 text-xs text-[#111827] cursor-pointer select-none">
+          <input id="time-apply-all-checkbox" type="checkbox" class="rounded border-[#E5CFD6] text-[#C87A8D] focus:ring-[#C87A8D]" />
+          <span>套用到當日所有上課學生</span>
+        </label>
+      </div>
+      <div class="pt-3 border-t border-[#F0E1E5] flex items-center justify-between gap-2">
+        <button id="clear-time-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#9E5266] hover:bg-rose-50 transition-colors">清除時間</button>
+        <div class="flex items-center gap-2">
+          <button id="cancel-time-modal-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#374151] hover:bg-[#FDF2F5] transition-colors">取消</button>
+          <button id="save-time-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F59E0B] hover:bg-[#D97706] text-white transition-colors shadow-sm">儲存時間</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== EXAM RANGE INPUT MODAL ==================== -->
   <div id="exam-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl">
@@ -476,6 +522,7 @@
       { id: 'class',      label: '上課',       teacherOnly: false, activeClass: 'bg-[#C87A8D] text-white border-[#C87A8D]' },
       { id: 'extra',      label: '加課',       teacherOnly: false, activeClass: 'bg-[#D47E42] text-white border-[#D47E42]' },
       { id: 'exam',       label: '段考',       teacherOnly: false, activeClass: 'bg-[#0EA5E9] text-white border-[#0EA5E9]' },
+      { id: 'time',       label: '改時間',     teacherOnly: false, activeClass: 'bg-[#F59E0B] text-white border-[#F59E0B]' },
       { id: 'leave',      label: '請假／調走', teacherOnly: true,  activeClass: 'bg-rose-600 text-white border-rose-600' },
       { id: 'reschedule', label: '調課新日',   teacherOnly: true,  activeClass: 'bg-[#7E65A8] text-white border-[#7E65A8]' }
     ];
@@ -847,7 +894,12 @@
             if (entry.classes && entry.classes.includes(student)) {
               const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
               const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
-              const tag = isExtra ? '(加)' : (isRescheduled ? '(↻)' : '');
+              const customTime = entry.times && entry.times[student];
+              const parts = [];
+              if (isExtra) parts.push('加');
+              else if (isRescheduled) parts.push('↻');
+              if (customTime) parts.push(customTime);
+              const tag = parts.length ? `(${parts.join(' ')})` : '';
               mDates.push(`${mIdx + 1}/${dayNum}${tag}`);
             }
             if (entry.exams && entry.exams.includes(student)) {
@@ -887,8 +939,93 @@
       });
     }
 
+    let timeModalDateStr = null;
+
+    function openTimeModal(dateStr) {
+      timeModalDateStr = dateStr;
+      const entry = scheduleData[dateStr] || { classes: [], times: {} };
+      const existingTime = (entry.times && entry.times[activeEditStudent]) || '';
+      const shortDate = `${parseInt(dateStr.split('-')[1], 10)}/${parseInt(dateStr.split('-')[2], 10)}`;
+      document.getElementById('time-modal-subtitle').textContent = `${shortDate} · ${activeEditStudent}`;
+      document.getElementById('time-modal-input').value = existingTime;
+      const visibleOnDay = (entry.classes || []).filter(s => currentUser.students.includes(s));
+      const applyAllWrap = document.getElementById('time-apply-all-wrap');
+      const applyAllCb = document.getElementById('time-apply-all-checkbox');
+      if (visibleOnDay.length >= 2) {
+        applyAllWrap.classList.remove('hidden');
+        applyAllCb.checked = false;
+      } else {
+        applyAllWrap.classList.add('hidden');
+        applyAllCb.checked = false;
+      }
+      const modal = document.getElementById('time-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTimeModal() {
+      const modal = document.getElementById('time-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      timeModalDateStr = null;
+    }
+
+    function saveCustomTime(clearMode = false) {
+      if (!timeModalDateStr || !activeEditStudent) return;
+      const dateStr = timeModalDateStr;
+      const val = document.getElementById('time-modal-input').value.trim();
+      const applyAll = document.getElementById('time-apply-all-checkbox').checked;
+      const entry = scheduleData[dateStr]
+        ? {
+            classes: [...(scheduleData[dateStr].classes || [])],
+            exams: [...(scheduleData[dateStr].exams || [])],
+            extraClasses: [...(scheduleData[dateStr].extraClasses || [])],
+            leaveClasses: [...(scheduleData[dateStr].leaveClasses || [])],
+            rescheduledClasses: [...(scheduleData[dateStr].rescheduledClasses || [])],
+            times: { ...(scheduleData[dateStr].times || {}) }
+          }
+        : { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [], times: {} };
+
+      const targets = applyAll
+        ? (entry.classes || []).filter(s => currentUser.students.includes(s))
+        : [activeEditStudent];
+      if (!targets.length) targets.push(activeEditStudent);
+
+      if (clearMode || !val) {
+        targets.forEach(s => { delete entry.times[s]; });
+      } else {
+        targets.forEach(s => { entry.times[s] = val; });
+      }
+      if (Object.keys(entry.times).length === 0) delete entry.times;
+      scheduleData[dateStr] = entry;
+      saveScheduleData();
+      closeTimeModal();
+      renderAll();
+      const shortDate = `${parseInt(dateStr.split('-')[1], 10)}/${parseInt(dateStr.split('-')[2], 10)}`;
+      showToast((clearMode || !val)
+        ? `已清除 ${shortDate} ${targets.join('、')} 的改期時間`
+        : `已標註 ${shortDate} ${targets.join('、')} 時間 ${val}`);
+    }
+
+    document.getElementById('close-time-modal-btn').addEventListener('click', closeTimeModal);
+    document.getElementById('cancel-time-modal-btn').addEventListener('click', closeTimeModal);
+    document.getElementById('save-time-btn').addEventListener('click', () => saveCustomTime(false));
+    document.getElementById('clear-time-btn').addEventListener('click', () => saveCustomTime(true));
+    document.getElementById('time-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'time-modal') closeTimeModal();
+    });
+    document.querySelectorAll('#time-preset-btns [data-time]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('time-modal-input').value = btn.dataset.time;
+      });
+    });
+
     function toggleDateEntry(dateStr) {
       if (!activeEditStudent) return;
+      if (activeEditType === 'time') {
+        openTimeModal(dateStr);
+        return;
+      }
       if ((activeEditType === 'leave' || activeEditType === 'reschedule') && currentUser.role !== 'teacher') {
         return;
       }
@@ -898,7 +1035,8 @@
             exams: [...(scheduleData[dateStr].exams || [])],
             extraClasses: [...(scheduleData[dateStr].extraClasses || [])],
             leaveClasses: [...(scheduleData[dateStr].leaveClasses || [])],
-            rescheduledClasses: [...(scheduleData[dateStr].rescheduledClasses || [])]
+            rescheduledClasses: [...(scheduleData[dateStr].rescheduledClasses || [])],
+            ...(scheduleData[dateStr].times ? { times: { ...scheduleData[dateStr].times } } : {})
           }
         : { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [] };
 
@@ -1009,11 +1147,20 @@
         const holidayName = HOLIDAYS_2027[dateStr];
         cell.className = `calendar-cell ${holidayName ? 'bg-[#FFF5F6]' : 'bg-white'} px-0.5 py-1 sm:p-2 flex flex-col gap-1 ${isEditMode ? 'edit-hover select-none' : ''}`;
 
+        const visibleClasses = (entry.classes || []).filter(s => visibleStudents.includes(s));
+        const timesMap = entry.times || {};
+        const classTimes = visibleClasses.map(s => timesMap[s] || '').filter(Boolean);
+        const sharedTime = (visibleClasses.length >= 2 && classTimes.length === visibleClasses.length && classTimes.every(t => t === classTimes[0]))
+          ? classTimes[0]
+          : null;
+
         const dateHeader = document.createElement('div');
-        dateHeader.className = 'flex items-center justify-between gap-0.5 px-0.5 sm:px-0 mb-0.5';
+        dateHeader.className = 'flex items-center justify-between gap-0.5 px-0.5 sm:px-0 mb-0.5 flex-wrap';
         dateHeader.innerHTML = `
           <span class="text-xs sm:text-sm font-bold ${holidayName ? 'text-[#DC2626]' : (isWeekend ? 'text-[#B84A6A]' : 'text-[#111827]')}">${dayNum}</span>
-          ${holidayName ? `<span class="text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.2 rounded bg-[#FEE2E2] text-[#B91C1C] leading-tight truncate max-w-[74%]" title="${holidayName}">${holidayName}</span>` : ''}
+          ${sharedTime
+            ? `<span class="time-badge-shared text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full whitespace-nowrap">${sharedTime}</span>`
+            : (holidayName ? `<span class="text-[9px] sm:text-[11px] font-bold px-1 sm:px-1.5 py-0.2 rounded bg-[#FEE2E2] text-[#B91C1C] leading-tight truncate max-w-[74%]" title="${holidayName}">${holidayName}</span>` : '')}
         `;
         cell.appendChild(dateHeader);
 
@@ -1031,16 +1178,18 @@
           stack.appendChild(examEl);
         });
 
-        const visibleClasses = (entry.classes || []).filter(s => visibleStudents.includes(s));
         visibleClasses.forEach(student => {
           const meta = STUDENT_META[student];
           const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
           const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
+          const inlineTime = (!sharedTime && timesMap[student]) ? timesMap[student] : '';
           const pill = document.createElement('div');
-          pill.className = `${meta.pillClass} ${isRescheduled ? 'border-dashed border-2' : ''} text-[11px] sm:text-[13px] font-bold px-1 sm:px-3 py-0.5 sm:py-1 rounded-md sm:rounded-full inline-flex items-center justify-center gap-0.5 sm:gap-1 w-full sm:w-fit max-w-full shadow-sm tracking-tight`;
+          pill.className = `${meta.pillClass} ${isRescheduled ? 'border-dashed border-2' : ''} text-[11px] sm:text-[13px] font-bold px-1 sm:px-3 py-0.5 sm:py-1 ${inlineTime ? 'rounded-lg' : 'rounded-md sm:rounded-full'} inline-flex flex-col items-center justify-center w-full sm:w-fit max-w-full shadow-sm tracking-tight leading-tight`;
           const suffixDesk = isExtra ? '<span class="text-[10px] font-semibold">加</span>' : (isRescheduled ? '<span class="text-[11px] font-bold">↻</span>' : '');
           const suffixMob = isExtra ? '+' : (isRescheduled ? '↻' : '');
-          pill.innerHTML = `<span class="hidden sm:inline">${student}</span>${suffixDesk ? `<span class="hidden sm:inline">${suffixDesk}</span>` : ''}<span class="sm:hidden">${student}${suffixMob}</span>`;
+          const nameRow = `<span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="hidden sm:inline">${student}</span>${suffixDesk ? `<span class="hidden sm:inline">${suffixDesk}</span>` : ''}<span class="sm:hidden">${student}${suffixMob}</span></span>`;
+          const timeRow = inlineTime ? `<span class="text-[10px] sm:text-[11px] font-bold text-[#FEF3C7] tabular-nums leading-tight">${inlineTime}</span>` : '';
+          pill.innerHTML = nameRow + timeRow;
           stack.appendChild(pill);
         });
 
@@ -1131,7 +1280,12 @@
             if (entry.classes && entry.classes.includes(student)) {
               const isExtra = entry.extraClasses && entry.extraClasses.includes(student);
               const isRescheduled = entry.rescheduledClasses && entry.rescheduledClasses.includes(student);
-              const tag = isExtra ? '(加)' : (isRescheduled ? '(↻)' : '');
+              const customTime = entry.times && entry.times[student];
+              const parts = [];
+              if (isExtra) parts.push('加');
+              else if (isRescheduled) parts.push('↻');
+              if (customTime) parts.push(customTime);
+              const tag = parts.length ? `(${parts.join(' ')})` : '';
               mDates.push(`${mIdx + 1}/${dayNum}${tag}`);
             }
           });
@@ -1632,8 +1786,8 @@
 
       // Palette map for canvas
       const styleMap = {
-        Jill: { bg: '#C85A7C', border: '#B04667', text: '#FFFFFF', exBg: '#9F2B50', exBar: '#6E1733', exText: '#FFFFFF', dot: '#C85A7C' },
-        Bert: { bg: '#6D549E', border: '#594187', text: '#FFFFFF', exBg: '#4F3780', exBar: '#35215E', exText: '#FFFFFF', dot: '#6D549E' },
+        Jill: { bg: '#C85A7C', border: '#B04667', text: '#FFFFFF', exBg: '#16A34A', exBar: '#15803D', exText: '#FFFFFF', dot: '#C85A7C' },
+        Bert: { bg: '#6D549E', border: '#594187', text: '#FFFFFF', exBg: '#FACC15', exBar: '#CA8A04', exText: '#111827', dot: '#6D549E' },
         Jack: { bg: '#D96B27', border: '#BD5618', text: '#FFFFFF', exBg: '#B45309', exBar: '#78350F', exText: '#FFFFFF', dot: '#D96B27' },
         Luka: { bg: '#2E7D5B', border: '#226347', text: '#FFFFFF', exBg: '#0EA5E9', exBar: '#0369A1', exText: '#FFFFFF', dot: '#2E7D5B' }
       };
@@ -1680,7 +1834,31 @@
             ctx.fillText(holidayName, x + cellW - hw - 3, y + 19);
           }
 
-          const entry = scheduleData[dateStr] || { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [] };
+          const entry = scheduleData[dateStr] || { classes: [], exams: [], extraClasses: [], leaveClasses: [], rescheduledClasses: [], times: {} };
+          const dayClasses = (entry.classes || []).filter(s => students.includes(s));
+          const timesMap = entry.times || {};
+          const cTimes = dayClasses.map(s => timesMap[s] || '').filter(Boolean);
+          const sharedTime = (dayClasses.length >= 2 && cTimes.length === dayClasses.length && cTimes.every(t => t === cTimes[0]))
+            ? cTimes[0]
+            : null;
+
+          if (sharedTime) {
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            const tw = ctx.measureText(sharedTime).width + 12;
+            const tx = x + cellW - tw - 8;
+            const ty = y + 8;
+            ctx.fillStyle = '#FEF3C7';
+            drawRoundRect(ctx, tx, ty, tw, 19, 9.5);
+            ctx.fill();
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = '#92400E';
+            ctx.textAlign = 'center';
+            ctx.fillText(sharedTime, tx + tw / 2, ty + 14);
+            ctx.textAlign = 'left';
+          }
+
           let itemY = y + 36;
 
           // Exams (full-width vivid bar)
@@ -1697,26 +1875,37 @@
             itemY += 30;
           });
 
-          // Classes (full-width vivid pill, zero wasted whitespace!)
-          (entry.classes || []).filter(s => students.includes(s)).forEach(s => {
+          // Classes (full-width vivid pill, inline second-line time when individual)
+          dayClasses.forEach(s => {
             const st = styleMap[s];
             const isExtra = entry.extraClasses && entry.extraClasses.includes(s);
             const isRes = entry.rescheduledClasses && entry.rescheduledClasses.includes(s);
+            const inlineTime = (!sharedTime && timesMap[s]) ? timesMap[s] : '';
             const label = isExtra ? `${s} (加)` : (isRes ? `${s} ↻` : s);
-            ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+            const pillH = inlineTime ? 44 : 30;
             ctx.fillStyle = st.bg;
-            drawRoundRect(ctx, x + 8, itemY, cellW - 16, 30, 8);
+            drawRoundRect(ctx, x + 8, itemY, cellW - 16, pillH, 8);
             ctx.fill();
             ctx.strokeStyle = st.border;
             ctx.lineWidth = isRes ? 2 : 1;
             if (isRes) ctx.setLineDash([4, 3]);
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = st.text;
             ctx.textAlign = 'center';
-            ctx.fillText(label, x + cellW / 2, itemY + 20);
+            if (inlineTime) {
+              ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+              ctx.fillStyle = st.text;
+              ctx.fillText(label, x + cellW / 2, itemY + 19);
+              ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+              ctx.fillStyle = '#FEF3C7';
+              ctx.fillText(inlineTime, x + cellW / 2, itemY + 36);
+            } else {
+              ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+              ctx.fillStyle = st.text;
+              ctx.fillText(label, x + cellW / 2, itemY + 20);
+            }
             ctx.textAlign = 'left';
-            itemY += 34;
+            itemY += pillH + 4;
           });
 
           // Leaves
