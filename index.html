@@ -272,6 +272,10 @@
               class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#459470] hover:bg-[#387C5D] text-white transition-colors hidden">
               儲存並同步雲端
             </button>
+            <button id="undo-edit-btn" type="button" disabled
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#111827] hover:bg-[#FDF2F5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors hidden">
+              ↩ 復原
+            </button>
             <button id="reset-local-btn" type="button"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E5CFD6] bg-white text-[#9E5266] hover:bg-rose-50 transition-colors hidden">
               還原預設
@@ -379,10 +383,11 @@
           <button type="button" data-time="18:40" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">18:40</button>
           <button type="button" data-time="19:00" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">19:00</button>
           <button type="button" data-time="20:00" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">20:00</button>
+          <button type="button" data-time="10:00-11:30" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] hover:bg-[#FDE68A] transition-colors">10:00-11:30</button>
         </div>
         <div>
-          <label for="time-modal-input" class="block text-xs font-semibold text-[#111827] mb-1">自訂時間（24 小時制）</label>
-          <input id="time-modal-input" type="time" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/40" />
+          <label for="time-modal-input" class="block text-xs font-semibold text-[#111827] mb-1">自訂時間或時段（可自由輸入）</label>
+          <input id="time-modal-input" type="text" inputmode="text" placeholder="例如 10:00-11:30 或 20:00" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E5CFD6] text-sm text-[#111827] placeholder-[#B8A5AC] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/40" />
         </div>
         <label id="time-apply-all-wrap" class="flex items-center gap-2 text-xs text-[#111827] cursor-pointer select-none">
           <input id="time-apply-all-checkbox" type="checkbox" class="rounded border-[#E5CFD6] text-[#C87A8D] focus:ring-[#C87A8D]" />
@@ -572,6 +577,30 @@
     let activeEditStudent = null;
     let activeEditType = 'class';
     let scheduleData = loadScheduleData();
+    let undoStack = [];
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify(scheduleData));
+      if (undoStack.length > 30) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undo-edit-btn');
+      if (!btn) return;
+      btn.disabled = undoStack.length === 0;
+    }
+
+    function undoLastEdit() {
+      if (undoStack.length === 0) return;
+      try {
+        scheduleData = JSON.parse(undoStack.pop());
+        saveScheduleData();
+        renderAll();
+        updateUndoButton();
+        showToast('已復原上一步操作');
+      } catch (e) {}
+    }
 
     function loadScheduleData() {
       try {
@@ -1006,6 +1035,7 @@
         targets.forEach(s => { entry.times[s] = val; });
       }
       if (Object.keys(entry.times).length === 0) delete entry.times;
+      pushUndoSnapshot();
       scheduleData[dateStr] = entry;
       saveScheduleData();
       closeTimeModal();
@@ -1117,6 +1147,7 @@
         }
       }
 
+      pushUndoSnapshot();
       if (entry.classes.length === 0 && entry.exams.length === 0 && entry.leaveClasses.length === 0) {
         delete scheduleData[dateStr];
       } else {
@@ -1208,7 +1239,7 @@
           const suffixDesk = isExtra ? '<span class="text-[10px] font-semibold">加</span>' : (isRescheduled ? '<span class="text-[11px] font-bold">↻</span>' : '');
           const suffixMob = isExtra ? '+' : (isRescheduled ? '↻' : '');
           const nameRow = `<span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="hidden sm:inline">${student}</span>${suffixDesk ? `<span class="hidden sm:inline">${suffixDesk}</span>` : ''}<span class="sm:hidden">${student}${suffixMob}</span></span>`;
-          const timeRow = inlineTime ? `<span class="text-[10px] sm:text-[11px] font-bold text-[#FEF3C7] tabular-nums leading-tight">${inlineTime}</span>` : '';
+          const timeRow = inlineTime ? `<span class="${inlineTime.length > 6 ? 'text-[8.5px] sm:text-[10px]' : 'text-[10px] sm:text-[11px]'} font-bold text-[#FEF3C7] tabular-nums leading-tight whitespace-nowrap">${inlineTime}</span>` : '';
           pill.innerHTML = nameRow + timeRow;
           stack.appendChild(pill);
         });
@@ -1236,6 +1267,7 @@
       const label = document.getElementById('edit-btn-label');
       const banner = document.getElementById('edit-banner');
       const syncBtn = document.getElementById('sync-cloud-btn');
+      const undoBtn = document.getElementById('undo-edit-btn');
       const resetBtn = document.getElementById('reset-local-btn');
 
       if (isEditMode) {
@@ -1244,13 +1276,16 @@
         label.textContent = '結束編輯';
         banner.classList.remove('hidden');
         if (APPS_SCRIPT_URL) syncBtn.classList.remove('hidden');
+        undoBtn.classList.remove('hidden');
         resetBtn.classList.remove('hidden');
+        updateUndoButton();
       } else {
         btn.classList.remove('bg-[#C87A8D]', 'text-white', 'border-[#C87A8D]');
         btn.classList.add('bg-white', 'text-[#111827]');
         label.textContent = '開啟編輯模式';
         banner.classList.add('hidden');
         syncBtn.classList.add('hidden');
+        undoBtn.classList.add('hidden');
         resetBtn.classList.add('hidden');
       }
     }
@@ -1361,7 +1396,10 @@
       document.body.removeChild(ta);
     }
 
+    document.getElementById('undo-edit-btn').addEventListener('click', undoLastEdit);
+
     document.getElementById('reset-local-btn').addEventListener('click', () => {
+      pushUndoSnapshot();
       scheduleData = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
       saveScheduleData();
       renderAll();
@@ -1617,6 +1655,7 @@
 
       const cur = new Date(startStr + 'T00:00:00');
       const end = new Date(endStr + 'T00:00:00');
+      pushUndoSnapshot();
       let count = 0;
 
       while (cur <= end) {
@@ -1963,7 +2002,7 @@
               ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
               ctx.fillStyle = st.text;
               ctx.fillText(label, x + cellW / 2, itemY + 19);
-              ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+              ctx.font = `bold ${inlineTime.length > 6 ? 10.5 : 12}px "Noto Sans TC", sans-serif`;
               ctx.fillStyle = '#FEF3C7';
               ctx.fillText(inlineTime, x + cellW / 2, itemY + 36);
             } else {
