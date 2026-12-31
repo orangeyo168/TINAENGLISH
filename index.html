@@ -1730,7 +1730,7 @@
 
     function generateScheduleImage() {
       if (!currentUser) return;
-      const students = currentUser.students; // Full group for parents, all 4 (Jill, Bert, Jack, Luka) for Tina
+      const students = getVisibleStudents();
       const year = 2027;
       const firstDay = new Date(year, currentMonth, 1).getDay();
       const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
@@ -1794,9 +1794,11 @@
 
       ctx.fillStyle = '#111827';
       ctx.font = 'bold 30px "Noto Sans TC", sans-serif';
+      const isAllSelected = students.length === currentUser.students.length;
+      const titleSuffix = isAllSelected ? '全體學生' : students.join(' & ');
       const titleText = currentUser.role === 'teacher'
-        ? `2027 年 ${currentMonth + 1} 月 英文家教課表（全體學生）`
-        : `${currentUser.title}（${currentMonth + 1} 月）`;
+        ? `2027 年 ${currentMonth + 1} 月 英文家教課表（${titleSuffix}）`
+        : (isAllSelected ? `${currentUser.title}（${currentMonth + 1} 月）` : `2027 ${students.join(' & ')} 英文課表（${currentMonth + 1} 月）`);
       ctx.fillText(titleText, pad + 24, pad + 51);
 
       ctx.textAlign = 'right';
